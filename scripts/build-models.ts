@@ -10,9 +10,11 @@ import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
-import { IfcImporter, SingleThreadedFragmentsModel } from '@thatopen/fragments'
+import { IfcImporter, SingleThreadedFragmentsModel, type MeshData } from '@thatopen/fragments'
+import { Vector3 } from 'three'
 import { catalog, type CatalogModel } from '../models/catalog.ts'
 import { HIDDEN, type ElementFile } from '../models/elementFile.ts'
+import { parseProperties } from '../src/features/viewer/properties.ts'
 
 interface ModelAsset {
   file: string
@@ -21,6 +23,8 @@ interface ModelAsset {
   elements: number
   /** `counts` maps each IFC category to its number of elements in the storey. */
   storeys: { name: string; elevation: number; counts: Record<string, number> }[]
+  /** Share of the surface of the model, from 0 to 1, of each material or combination of them. */
+  materials: Record<string, { exterior: number; rest: number }>
 }
 
 interface SpatialNode {
@@ -35,7 +39,7 @@ const outputDir = path.join(root, 'public/models')
 const manifestPath = path.join(root, 'src/generated/models.json')
 const require = createRequire(import.meta.url)
 /** Bump it when the shape of the manifest changes, so every model is rebuilt. */
-const FORMAT = `3 ${HIDDEN.source}`
+const FORMAT = `7 ${HIDDEN.source}`
 const force = process.argv.includes('--force')
 
 async function toFragments(model: CatalogModel, source: Uint8Array) {
@@ -80,6 +84,54 @@ function readElements(tree: SpatialNode) {
   return elements
 }
 
+/** Calls back with the normal of every triangle, as long as its area. */
+function eachFace(meshes: MeshData[], visit: (normal: Vector3) => void) {
+  const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()]
+  for (const { positions, indices, transform } of meshes) {
+    if (!positions || !indices) continue
+    const read = (corner: Vector3, i: number) => corner.fromArray(positions, indices[i] * 3).applyMatrix4(transform)
+    for (let i = 0; i < indices.length; i += 3) {
+      read(a, i)
+      visit(read(b, i + 1).sub(a).cross(read(c, i + 2).sub(a)).divideScalar(2))
+    }
+  }
+}
+
+/** Surface of an element, to know which materials are seen the most. */
+function areaOf(meshes: MeshData[]) {
+  let area = 0
+  eachFace(meshes, (normal) => (area += normal.length()))
+  return area
+}
+
+/** Seen from above. */
+const FLAT = /^IFC(SLAB|ROOF|COVERING)$/
+/** Seen from the side. */
+const UPRIGHT = /^IFC(WALL|WALLSTANDARDCASE|PLATE)$/
+
+/** The one that is measured on site: a floor from above, and one side of a wall. */
+function usefulArea(category: string, meshes: MeshData[]) {
+  if (FLAT.test(category)) {
+    let area = 0
+    eachFace(meshes, (normal) => (area += Math.max(0, normal.y)))
+    return area
+  }
+  if (!UPRIGHT.test(category)) return 0
+  const sides = new Map<string, number>()
+  eachFace(meshes, (normal) => {
+    const area = normal.length()
+    if (area === 0) return
+    const side = normal.divideScalar(area).toArray().map((value) => Math.round(value * 50)).join()
+    sides.set(side, (sides.get(side) ?? 0) + area)
+  })
+  return Math.max(0, ...sides.values())
+}
+
+const round = (value: number) => Number(value.toFixed(5))
+
+/** Layers in another order are the same materials. */
+const materialName = (materials: string[]) => [...materials].sort().join(' + ')
+
 function describe(id: string, fragments: Uint8Array) {
   const model = new SingleThreadedFragmentsModel(id, fragments)
   try {
@@ -103,8 +155,22 @@ function describe(id: string, fragments: Uint8Array) {
 
     const visible = new Set(model.getItemsIdsWithGeometry())
     const types = new Map<string, number>()
-    const file: ElementFile = { types: [], elements: [] }
-    const data = model.getItemsData(found.map(({ localId }) => localId))
+    const file: ElementFile = { types: [], materials: [], elements: [] }
+    const related = { attributes: true, relations: true }
+    const data = model.getItemsData(
+      found.map(({ localId }) => localId),
+      {
+        attributesDefault: true,
+        relations: { IsDefinedBy: related, HasAssociations: related },
+        relationsDefault: { attributes: false, relations: false },
+      },
+    )
+    const properties = new Map(found.map(({ localId }, i) => [localId, parseProperties(data[i])]))
+    const indexOf = (material: string) => {
+      if (!material) return -1
+      const known = file.materials.indexOf(material)
+      return known < 0 ? file.materials.push(material) - 1 : known
+    }
     found.forEach(({ localId, category, storeyId, parts }, i) => {
       if (HIDDEN.test(category)) return
       const tag = String(attribute(data[i].Tag) ?? '')
@@ -118,16 +184,46 @@ function describe(id: string, fragments: Uint8Array) {
         types.set(key, type)
       }
       const storey = storeys.findIndex((candidate) => candidate.localId === storeyId)
-      if (visible.has(localId)) file.elements.push([localId, type, storey, tag])
+      const { isExternal, materials } = properties.get(localId)!
+      const external = isExternal === null ? -1 : Number(isExternal)
+      // A stair has no material, but its flights do.
+      const own = materials.length ? materials : parts.flatMap((part) => properties.get(part)?.materials ?? [])
+      const material = indexOf(materialName([...new Set(own)]))
+      if (visible.has(localId)) file.elements.push([localId, type, storey, tag, material, external, 0, 0])
       else {
         const drawn = parts.filter((part) => visible.has(part))
         // Without geometry of its own or in its parts there is nothing to show.
-        if (drawn.length) file.elements.push([localId, type, storey, tag, drawn])
+        if (drawn.length) file.elements.push([localId, type, storey, tag, material, external, 0, 0, drawn])
       }
+    })
+    const measure = (category: string, ids: number[]) => ({
+      area: model.getItemsGeometry(ids).reduce((sum, meshes) => sum + usefulArea(category, meshes), 0),
+      volume: ids.reduce((sum, id) => sum + model.getItemsVolume([id]), 0),
+    })
+    const categories = new Map(found.map(({ localId, category }) => [localId, category]))
+    for (const element of file.elements) {
+      const [localId, type, , , , , , , parts] = element
+      // What is made of listed elements, like a curtain wall, does not repeat their quantities.
+      const own = parts?.filter((part) => categories.get(part) === 'IFCSTAIRFLIGHT') ?? [localId]
+      const { area, volume } = measure(file.types[type][0], own)
+      element[6] = round(area)
+      element[7] = round(volume)
+    }
+    // The same ones the tree lists: flights belong to their stair.
+    const listed = file.elements.filter(([, type]) => file.types[type][0] !== 'IFCSTAIRFLIGHT')
+    const materials: ModelAsset['materials'] = {}
+    // Those without geometry of their own are seen through their parts.
+    const drawn = file.elements.filter(([id]) => visible.has(id))
+    const areas = model.getItemsGeometry(drawn.map(([id]) => id)).map(areaOf)
+    const total = areas.reduce((sum, area) => sum + area, 0)
+    drawn.forEach(([, , , , index, external], i) => {
+      const name = file.materials[index]
+      if (name) (materials[name] ??= { exterior: 0, rest: 0 })[external === 1 ? 'exterior' : 'rest'] += areas[i] / total
     })
     return {
       info: {
-        elements: visible.size,
+        elements: listed.length,
+        materials,
         storeys: storeys.map(({ name, elevation, counts }) => ({ name, elevation, counts })),
       },
       file,
@@ -142,9 +238,14 @@ async function readManifest(): Promise<Record<string, ModelAsset>> {
   return JSON.parse(await readFile(manifestPath, 'utf8'))
 }
 
-const { version } = JSON.parse(
-  await readFile(path.join(root, 'node_modules/@thatopen/fragments/package.json'), 'utf8'),
-) as { version: string }
+/** Both take part in the conversion. */
+const versions = await Promise.all(
+  ['@thatopen/fragments', 'web-ifc'].map(async (name) => {
+    const file = path.join(root, 'node_modules', name, 'package.json')
+    const { version } = JSON.parse(await readFile(file, 'utf8')) as { version: string }
+    return `${name}@${version}`
+  }),
+)
 
 const models = catalog.flatMap((project) => project.models)
 const duplicate = models.find((model, i) => models.findIndex((m) => m.id === model.id) !== i)
@@ -163,8 +264,9 @@ for (const model of models) {
     throw new Error(`"${model.id}" needs models/sources/${model.source}, which does not exist`)
   }
   const source = new Uint8Array(await readFile(sourcePath))
-  // The converter version and manifest format are part of the hash, so upgrading it rebuilds everything.
-  const hash = createHash('sha256').update(FORMAT).update(version).update(source).digest('hex').slice(0, 8)
+  // The versions and the manifest format are part of the hash, so upgrading rebuilds everything.
+  // Browsers and the CDN may keep these files: a file that changes needs another name.
+  const hash = createHash('sha256').update(FORMAT).update(versions.join()).update(source).digest('hex').slice(0, 8)
   const file = `${model.id}.${hash}.frag`
   const elementsFile = `${model.id}.${hash}.json`
   const known = previous[model.id]

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { ElementFile } from '../../../models/elementFile'
 import { projects } from '@/features/catalog/projects'
 import { readElements, typeName } from './elementList'
-import { buildTree, PAGE, search, visibleRows, type TreeNode } from './treeRows'
+import { buildTree, findPath, PAGE, search, visibleRows, type TreeNode } from './treeRows'
 import { mergeStoreys } from './storeys'
 
 const labels = new Proxy({}, { get: (_, kind) => String(kind) }) as Record<string, string>
@@ -15,6 +15,7 @@ const elements = readElements(architecture, file)
 const storeys = mergeStoreys([architecture])
 const second = storeys.find(({ name }) => name === '02 - Floor')!
 const onSecond = elements.filter(({ storeyId }) => storeyId === second.id)
+const models = [{ id: architecture.id, name: 'Arquitectura', storeys }]
 const kindsText = { kinds: texts.kinds, kind: texts.kind } as never
 
 describe('element list', () => {
@@ -58,24 +59,35 @@ describe('search', () => {
 describe('tree', () => {
   const total = (nodes: TreeNode[]) => nodes.reduce((sum, { count }) => sum + count, 0)
 
-  it('keeps every element, with or without storeys', () => {
-    expect(total(buildTree(onSecond, kindsText))).toBe(onSecond.length)
-    expect(total(buildTree(elements, kindsText, storeys))).toBe(elements.length)
+  it('keeps every element', () => {
+    expect(total(buildTree(elements, kindsText, models))).toBe(elements.length)
   })
 
-  it('starts closed and opens a small search down to the elements', () => {
-    const tree = buildTree(onSecond, kindsText)
-    expect(visibleRows(tree, {}, {}, false)).toHaveLength(tree.length)
-    const doors = buildTree(search(onSecond, 'puerta', kindsText), kindsText)
+  it('finds the groups that contain an element', () => {
+    const tree = buildTree(elements, kindsText, models)
+    const element = onSecond.find(({ kind }) => kind === 'door')!
+    const path = findPath(tree, `${element.ref.modelId}/${element.ref.localId}`)!
+    expect(path.groups).toHaveLength(4)
+    expect(path.groups[1]).toBe(`${architecture.id}/${second.id}`)
+    const open = Object.fromEntries(path.groups.map((key) => [key, true]))
+    const rows = visibleRows(tree, open, {}, false)
+    expect(rows.some(({ node }) => node.element?.ref === element.ref)).toBe(true)
+  })
+
+  it('starts with the storeys and opens a small search down to the elements', () => {
+    const tree = buildTree(elements, kindsText, models)
+    expect(visibleRows(tree, {}, {}, false)).toHaveLength(1 + tree[0].children.length)
+    const doors = buildTree(search(onSecond, 'puerta', kindsText), kindsText, models)
     expect(visibleRows(doors, {}, {}, true).filter(({ node }) => node.element)).toHaveLength(31)
     expect(visibleRows(doors, { [doors[0].key]: false }, {}, true)).toHaveLength(1)
   })
 
   it('shows long groups in steps', () => {
     const items = elements.filter(({ type }) => type === 'Rectangular Mullion: 50 x 150mm')
-    const tree = buildTree(items, kindsText, storeys)
-    const group = tree[0].children[0].children[0]
-    const open = { [tree[0].key]: true, [tree[0].children[0].key]: true, [group.key]: true }
+    const tree = buildTree(items, kindsText, models)
+    const [storey] = tree[0].children
+    const group = storey.children[0].children[0]
+    const open = { [storey.key]: true, [storey.children[0].key]: true, [group.key]: true }
     const rows = visibleRows(tree, open, {}, false)
     expect(rows.filter(({ node }) => node.element)).toHaveLength(PAGE)
     expect(rows.filter(({ more }) => more)).toHaveLength(1)

@@ -6,7 +6,6 @@ const storey = (name: string) => storeysOf(state().models).find((item) => item.n
 
 beforeEach(() => {
   useViewer.setState(useViewer.getInitialState(), true)
-  useViewer.setState({ bounds: { x: 72.8, z: 54.3, y: [-1.2, 12] } })
 })
 
 describe('measuring', () => {
@@ -39,21 +38,30 @@ describe('measuring', () => {
 })
 
 describe('tools', () => {
-  it('cuts the building on opening and keeps the cut on closing', () => {
-    state().setTool('cut')
-    expect(state().cut?.direction).toBe('longitudinal')
-    state().setTool(null)
-    expect(state().cut).not.toBeNull()
-    state().removeCut()
-    expect(state().cut).toBeNull()
+  it('makes sections in 3D only, and keeps them when the tool closes', () => {
+    state().setStorey(storey('02 - Floor'))
+    state().setTool('section')
+    expect(state().storeyId).toBeNull()
+    state().addSection('a')
+    state().addSection('b')
+    state().setStorey(storey('Roof'))
+    expect(state()).toMatchObject({ tool: null, sections: ['a', 'b'], activeSection: 'b' })
   })
 
-  it('does not cut the building from a storey, and closes where nothing can be cut', () => {
-    state().setStorey(storey('02 - Floor'))
-    state().setTool('cut')
-    expect(state().cut).toBeNull()
-    state().setStorey(storey('Roof'))
-    expect(state().tool).toBeNull()
+  it('hides the sections, and shows them again to move them', () => {
+    state().setTool('section')
+    state().addSection('a')
+    state().toggleSections()
+    expect(state()).toMatchObject({ areSectionsHidden: true, tool: null, sections: ['a'] })
+    state().setTool('section')
+    expect(state().areSectionsHidden).toBe(false)
+  })
+
+  it('activates another section when the active one is deleted', () => {
+    state().addSection('a')
+    state().addSection('b')
+    state().removeSection('b')
+    expect(state()).toMatchObject({ sections: ['a'], activeSection: 'a' })
   })
 
   it('goes back one step at a time', () => {
@@ -63,5 +71,70 @@ describe('tools', () => {
     expect(state()).toMatchObject({ draft: [], tool: 'measure' })
     state().goBack()
     expect(state().tool).toBeNull()
+  })
+})
+
+describe('panel', () => {
+  const wall = { modelId: 'school-architecture', localId: 1 }
+
+  it('opens the properties of what is chosen in the model, but not from the tree', () => {
+    state().toggleTab('tree')
+    state().selectFromTree(wall, storey('02 - Floor'))
+    expect(state()).toMatchObject({ tab: 'tree', storeyId: null })
+    state().select(wall)
+    expect(state().tab).toBe('properties')
+  })
+
+  it('clears what was chosen in the tree when it is chosen again', () => {
+    state().select(wall)
+    state().selectFromTree({ ...wall }, storey('02 - Floor'))
+    expect(state()).toMatchObject({ selection: wall, fromTree: true })
+    state().selectFromTree({ ...wall }, storey('02 - Floor'))
+    expect(state()).toMatchObject({ selection: null, fromTree: false })
+  })
+
+  it('clears the selection when it is hidden, and keeps it when it is isolated', () => {
+    state().select(wall)
+    state().isolate([wall])
+    expect(state().selection).toEqual(wall)
+    state().hide([wall])
+    expect(state().selection).toBeNull()
+  })
+
+  it('opens the menu of the model without changing the panel', () => {
+    state().toggleTab('tree')
+    state().openModelMenu({ x: 1, y: 2 }, null)
+    expect(state().menu.isOpen).toBe(false)
+    state().openModelMenu({ x: 1, y: 2 }, wall)
+    expect(state()).toMatchObject({ tab: 'tree', selection: wall, menu: { isOpen: true, refs: [wall] } })
+  })
+
+  it('never colours a wireframe', () => {
+    state().setStyle('wireframe')
+    state().setColorBy('material')
+    expect(state()).toMatchObject({ style: 'shaded', colorBy: 'material' })
+    state().setStyle('wireframe')
+    expect(state().colorBy).toBeNull()
+  })
+
+  it('returns to 3D when a style is chosen in a plan', () => {
+    state().setStorey(storey('Roof'))
+    state().setStyle('wireframe')
+    expect(state()).toMatchObject({ storeyId: null, style: 'wireframe' })
+  })
+
+  it('changes tab, and closes with the one that is open', () => {
+    state().toggleTab('models')
+    expect(state()).toMatchObject({ tab: 'models', isPanelOpen: true })
+    state().toggleTab('models')
+    expect(state().isPanelOpen).toBe(false)
+    state().toggleTab('tree')
+    expect(state()).toMatchObject({ tab: 'tree', isPanelOpen: true })
+  })
+
+  it('goes to the plan of the element when seeing plans', () => {
+    state().setStorey(storey('Roof'))
+    state().selectFromTree(wall, storey('02 - Floor'))
+    expect(state().storeyId).toBe(storey('02 - Floor'))
   })
 })

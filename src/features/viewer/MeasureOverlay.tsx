@@ -1,6 +1,9 @@
+import { XIcon } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState, type RefObject } from 'react'
-import { measure, type MeasureKind, type Point, type Snap } from '@/engine/measure'
+import { measure, type MeasureKind, type Point } from '@/engine/measure'
+import type { Snap } from '@/engine/snap'
 import type { Viewer } from '@/engine/Viewer'
+import { useMessages } from '@/features/preferences/messages'
 import { usePreferences } from '@/features/preferences/store'
 import { formatMeasure } from './measureText'
 import { useViewer } from './store'
@@ -10,6 +13,7 @@ type Pixel = { x: number; y: number }
 interface Shape {
   id: string
   kind: MeasureKind
+  number: number
   pixels: Pixel[]
   text: string
   isDraft: boolean
@@ -18,9 +22,11 @@ interface Shape {
 /** How near, in pixels, a click has to be to the first point to close an area. */
 const CLOSE = 12
 
-/** Lines and values over the canvas. The panel lists them for those who cannot see this. */
+/** Lines and values over the canvas. Each value has a button to delete its measurement. */
 export function MeasureOverlay({ engine }: { engine: RefObject<Viewer | null> }) {
+  const t = useMessages()
   const locale = usePreferences((state) => state.locale)
+  const removeMeasurement = useViewer((state) => state.removeMeasurement)
   const storeyId = useViewer((state) => state.storeyId)
   const kind = useViewer((state) => state.measureKind)
   const measurements = useViewer((state) => state.measurements)
@@ -35,21 +41,21 @@ export function MeasureOverlay({ engine }: { engine: RefObject<Viewer | null> })
   const items = useMemo(() => {
     const saved = measurements
       .filter((item) => item.storeyId === storeyId)
-      .map(({ id, kind, points }) => ({ id, kind, points, isDraft: false }))
+      .map((item) => ({ ...item, isDraft: false }))
     const points = hover && draft.length ? [...draft, hover.point] : draft
-    return points.length ? [...saved, { id: 'draft', kind, points, isDraft: true }] : saved
+    return points.length ? [...saved, { id: 'draft', kind, number: 0, points, isDraft: true }] : saved
   }, [measurements, storeyId, draft, hover, kind])
 
   useEffect(() => {
     const viewer = engine.current
     if (!viewer) return
     const draw = () => {
-      const shapes = items.flatMap(({ id, kind, points, isDraft }): Shape[] => {
+      const shapes = items.flatMap(({ id, kind, number, points, isDraft }): Shape[] => {
         const pixels = points.map((point: Point) => viewer.project(point))
         if (pixels.some((pixel) => !pixel)) return []
         const value = measure(kind, points)
         const text = value ? formatMeasure(kind, value, locale) : ''
-        return [{ id, kind, pixels: pixels as Pixel[], text, isDraft }]
+        return [{ id, kind, number, pixels: pixels as Pixel[], text, isDraft }]
       })
       setDrawing({
         shapes,
@@ -79,9 +85,10 @@ export function MeasureOverlay({ engine }: { engine: RefObject<Viewer | null> })
 
   const { shapes, cursor, start } = drawing
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden text-primary">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden text-brand">
       {/* The halo keeps the lines visible on the model, which is light in both themes. */}
       <svg
+        aria-hidden
         className="absolute inset-0 size-full [filter:drop-shadow(0_0_1px_var(--background))_drop-shadow(0_0_1px_var(--background))]"
         fill="none"
         stroke="currentColor"
@@ -95,17 +102,27 @@ export function MeasureOverlay({ engine }: { engine: RefObject<Viewer | null> })
         )}
         {cursor && hover && <Cursor {...cursor} to={hover.to} />}
       </svg>
-      {shapes.map(({ id, kind, pixels, text }) => {
+      {shapes.map(({ id, kind, number, pixels, text, isDraft }) => {
         if (!text) return null
         const { x, y } = labelPosition(kind, pixels)
         return (
-          <b
+          <div
             key={id}
             style={{ transform: `translate(${x}px, ${y}px) translate(-50%, -50%)` }}
-            className="absolute top-0 left-0 bg-primary px-2 py-0.5 whitespace-nowrap text-primary-foreground"
+            className="absolute top-0 left-0 flex h-6 items-center rounded-md bg-brand text-xs font-medium whitespace-nowrap text-brand-foreground shadow-sm pointer-coarse:h-8"
           >
-            {text}
-          </b>
+            <span className={isDraft ? 'px-2' : 'pl-2'}>{text}</span>
+            {!isDraft && (
+              <button
+                type="button"
+                onClick={() => removeMeasurement(id)}
+                aria-label={t.removeMeasure(`${t.measureKinds[kind]} ${number}`)}
+                className="pointer-events-auto grid h-full w-6 place-items-center rounded-md outline-none hover:bg-brand-foreground/20 focus-visible:ring-2 focus-visible:ring-brand-foreground focus-visible:ring-inset pointer-coarse:w-9"
+              >
+                <XIcon className="size-3" />
+              </button>
+            )}
+          </div>
         )
       })}
     </div>
@@ -140,7 +157,7 @@ function Ticks({ from, to }: { from: Pixel; to: Pixel }) {
 /** Square on a corner, circle on an edge and a dot on a surface. */
 function Cursor({ x, y, to }: Pixel & { to: Snap['to'] }) {
   if (to === 'corner') return <rect x={x - 6} y={y - 6} width="12" height="12" className="fill-background/60" />
-  return <circle cx={x} cy={y} r={to === 'edge' ? 6 : 2.5} className={to === 'edge' ? 'fill-background/60' : 'fill-primary'} />
+  return <circle cx={x} cy={y} r={to === 'edge' ? 6 : 2.5} className={to === 'edge' ? 'fill-background/60' : 'fill-brand'} />
 }
 
 function across(from: Pixel, to: Pixel): Pixel {

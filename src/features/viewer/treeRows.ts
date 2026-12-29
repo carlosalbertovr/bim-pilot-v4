@@ -42,20 +42,45 @@ export function search(elements: ListedElement[], query: string, labels: Labels)
   })
 }
 
-/** Kind, type and element. `storeys` adds them as the first level. */
-export function buildTree(
-  elements: ListedElement[],
-  labels: Labels,
-  storeys?: { id: string; name: string }[],
-): TreeNode[] {
-  const groups = Map.groupBy(elements, ({ storeyId }) => storeyId)
-  if (!storeys) return [...groups.entries()].flatMap(([id, list]) => kindNodes(list, id, labels))
-  return storeys.flatMap(({ id, name }) => {
-    const list = groups.get(id)
+export interface TreeModel {
+  id: string
+  name: string
+  storeys: { id: string; name: string }[]
+}
+
+/** Model, storey, kind, type and element. */
+export function buildTree(elements: ListedElement[], labels: Labels, models: TreeModel[]): TreeNode[] {
+  const byModel = Map.groupBy(elements, ({ ref }) => ref.modelId)
+  return models.flatMap((model) => {
+    const list = byModel.get(model.id)
     if (!list) return []
-    return [{ key: id, label: name, count: list.length, children: kindNodes(list, id, labels) }]
+    const byStorey = Map.groupBy(list, ({ storeyId }) => storeyId)
+    const children = model.storeys.flatMap(({ id, name }) => {
+      const items = byStorey.get(id)
+      if (!items) return []
+      const key = `${model.id}/${id}`
+      return [{ key, label: name, count: items.length, children: kindNodes(items, key, labels) }]
+    })
+    return [{ key: model.id, label: model.name, count: list.length, children }]
   })
 }
+
+/** Groups that contain an element, from the outside in, and its place in the last one. */
+export function findPath(nodes: TreeNode[], key: string): { groups: string[]; index: number } | null {
+  const index = nodes.findIndex((node) => node.key === key)
+  if (index >= 0) return { groups: [], index }
+  for (const node of nodes) {
+    const path = node.children.length > 0 && findPath(node.children, key)
+    if (path) return { ...path, groups: [node.key, ...path.groups] }
+  }
+  return null
+}
+
+/** Every element inside a node, or the node itself. */
+export const refsOf = (node: TreeNode): ElementRef[] =>
+  node.element ? [node.element.ref] : node.children.flatMap(refsOf)
+
+export const elementKey = ({ modelId, localId }: ElementRef) => `${modelId}/${localId}`
 
 function kindNodes(elements: ListedElement[], parent: string, labels: Labels): TreeNode[] {
   const byKind = Map.groupBy(elements, ({ kind }) => kind)
@@ -69,7 +94,7 @@ function kindNodes(elements: ListedElement[], parent: string, labels: Labels): T
         label: type || labels.kinds[kind],
         count: items.length,
         children: items.toSorted((a, b) => compare(a.tag, b.tag)).map(({ ref, tag, storeyId }) => ({
-          key: `${ref.modelId}/${ref.localId}`,
+          key: elementKey(ref),
           label: `${labels.kind[kind]} ${tag || ref.localId}`,
           count: 1,
           children: [],
@@ -100,8 +125,9 @@ export function visibleRows(
   searching: boolean,
 ): TreeRow[] {
   const total = tree.reduce((sum, { count }) => sum + count, 0)
-  const isOpen = ({ key, children }: TreeNode) => {
+  const isOpen = ({ key, children }: TreeNode, level: number) => {
     const groupsOfElements = children[0]?.element !== undefined
+    if (level === 1) return open[key] ?? true
     return open[key] ?? (searching && (!groupsOfElements || total <= FEW_RESULTS))
   }
 
@@ -110,7 +136,7 @@ export function visibleRows(
     const limit = parent ? (limits[parent.key] ?? PAGE) : Infinity
     const shown = nodes.slice(0, limit)
     shown.forEach((node, i) => {
-      const opened = node.children.length > 0 && isOpen(node)
+      const opened = node.children.length > 0 && isOpen(node, level)
       rows.push({
         node,
         level,

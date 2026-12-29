@@ -1,0 +1,9 @@
+{
+  // Deployment on AWS Amplify. The site is static: only dist/ is published.
+  "name": "bim-pilot-v2",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  }
+}

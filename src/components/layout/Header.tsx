@@ -1,5 +1,4 @@
-import { Monitor, Moon, Sun } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { MonitorIcon, MoonIcon, SunIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -10,25 +9,24 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useMessages } from '@/features/preferences/messages'
 import { usePreferences, type Theme } from '@/features/preferences/store'
+import { ShareButton } from '@/features/viewer/ShareButton'
+import { project } from '@/features/viewer/store'
 import type { Locale } from '../../../models/catalog'
 
-export function Header({ children }: { children?: ReactNode }) {
+export function Header() {
   const t = useMessages()
   const { theme, locale, setTheme, setLocale } = usePreferences()
 
   return (
-    <header className="flex shrink-0 flex-wrap items-center border-b border-foreground lg:h-16 lg:flex-nowrap lg:px-6">
-      <div className="flex h-14 items-center gap-3 pl-4 lg:pl-0">
-        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8" />
-        <span className="text-lg font-bold">BIM Pilot</span>
-      </div>
-      <div className="order-last w-full min-w-0 border-t lg:order-none lg:ml-8 lg:w-auto lg:flex-1 lg:border-0">
-        {children}
-      </div>
-      <div className="ml-auto flex items-center gap-1 pr-3 lg:pr-0">
+    <header className="flex h-11 shrink-0 items-center gap-2 border-b bg-background pr-2 pl-3">
+      <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-6 rounded-md" />
+      <span className="font-semibold">BIM Pilot</span>
+      <h1 className="truncate text-muted-foreground">{project.name[locale]}</h1>
+      <div className="ml-auto flex items-center gap-1">
+        <ShareButton />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="size-11 lg:size-9" aria-label={`${t.language}: ${locale.toUpperCase()}`}>
+            <Button variant="ghost" aria-label={`${t.language}: ${locale.toUpperCase()}`}>
               {locale.toUpperCase()}
             </Button>
           </DropdownMenuTrigger>
@@ -41,16 +39,16 @@ export function Header({ children }: { children?: ReactNode }) {
         </DropdownMenu>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="size-11 lg:size-9" aria-label={t.theme}>
-              <Sun className="dark:hidden" />
-              <Moon className="hidden dark:block" />
+            <Button variant="ghost" size="icon" aria-label={t.theme}>
+              <SunIcon className="dark:hidden" />
+              <MoonIcon className="hidden dark:block" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuRadioGroup value={theme} onValueChange={(v) => setTheme(v as Theme)}>
-              <DropdownMenuRadioItem value="light"><Sun />{t.themeLight}</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="dark"><Moon />{t.themeDark}</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="system"><Monitor />{t.themeSystem}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="light"><SunIcon />{t.themeLight}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="dark"><MoonIcon />{t.themeDark}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="system"><MonitorIcon />{t.themeSystem}</DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>

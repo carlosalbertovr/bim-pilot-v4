@@ -1,13 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/archivo";
+@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Archivo Variable', sans-serif;
+    --font-sans: 'Geist Variable', sans-serif;
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-viewport: var(--viewport);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -35,50 +38,56 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Architect's drawing: black ink on white, teal only for what is active or selected. */
+/* shadcn's neutral theme. Teal is only for what is selected, measured or cut in the model. */
 :root {
     color-scheme: light;
-    --background: #ffffff;
-    --foreground: #14181a;
-    --card: #ffffff;
-    --card-foreground: #14181a;
-    --popover: #ffffff;
-    --popover-foreground: #14181a;
-    --primary: #046666;
-    --primary-foreground: #ffffff;
-    --secondary: #eef3f2;
-    --secondary-foreground: #14181a;
-    --muted: #eef3f2;
-    --muted-foreground: #5c6664;
-    --accent: #eef3f2;
-    --accent-foreground: #14181a;
-    --destructive: #b3261e;
-    --border: #d6dad9;
-    --input: #7d8583;
-    --ring: #046666;
-    --radius: 0rem;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.52 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --brand: #046666;
+    --brand-foreground: #ffffff;
+    --viewport: #f1f1f1;
+    --radius: 0.625rem;
 }
 
 .dark {
     color-scheme: dark;
-    --background: #14181a;
-    --foreground: #f1f4f3;
-    --card: #14181a;
-    --card-foreground: #f1f4f3;
-    --popover: #1f2628;
-    --popover-foreground: #f1f4f3;
-    --primary: #3fb3b0;
-    --primary-foreground: #14181a;
-    --secondary: #1f2628;
-    --secondary-foreground: #f1f4f3;
-    --muted: #1f2628;
-    --muted-foreground: #a3aeab;
-    --accent: #2a3335;
-    --accent-foreground: #f1f4f3;
-    --destructive: #f2867e;
-    --border: #343b3d;
-    --input: #8a9492;
-    --ring: #3fb3b0;
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --brand: #3fb3b0;
+    --brand-foreground: #0f1414;
+    --viewport: #101010;
 }
 
 @layer base {
@@ -94,13 +103,13 @@
 }
 
 ::selection {
-  background: var(--primary);
-  color: var(--primary-foreground);
+  background: var(--brand);
+  color: var(--brand-foreground);
 }
 
 @layer base {
   * {
-    scrollbar-color: var(--input) transparent;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 25%, transparent) transparent;
     scrollbar-width: thin;
   }
 }
@@ -114,7 +123,7 @@
   }
 }
 
-/* Credit to the engine's authors: kept, in ink, away from the toolbar. */
+/* Credit to the engine's authors: kept, in one colour, away from the toolbar. */
 [data-thatopen-logo] {
   inset: 0.75rem 0.75rem auto auto !important;
   opacity: 0.55 !important;
@@ -127,6 +136,6 @@
 
 @media (width >= 64rem) {
   [data-thatopen-logo] {
-    inset: auto 1.5rem 1.5rem auto !important;
+    inset: auto 0.75rem 0.75rem auto !important;
   }
 }
