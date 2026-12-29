@@ -24,7 +24,8 @@ import {
 import { frame, frameParallel, fromFraming, toFraming, STANDARD_VIEWS, VIEW_DIRECTION, type Insets, type StandardView } from './framing'
 import { ALL_VISIBLE, drawnIds, isDrawnVisible, type Visibility } from './visibility'
 import { enterCut } from './cuts'
-import { chooseSnap, type Point, type Snap, type SnapCandidate } from './measure'
+import type { Point } from './measure'
+import { chooseSnap, type Snap, type SnapCandidate } from './snap'
 
 export type Theme = 'light' | 'dark'
 

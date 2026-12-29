@@ -15,7 +15,7 @@ export function ShareButton() {
       icon={<LinkIcon />}
       variant="ghost"
       disabled={!ready}
-      aria-label={t.copyLinkHelp}
+      aria-label={t.copyLink}
       title={t.copyLinkHelp}
       labelClassName="max-sm:hidden"
     >

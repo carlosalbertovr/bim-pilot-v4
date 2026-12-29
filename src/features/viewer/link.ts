@@ -69,7 +69,8 @@ export function readLink(hash: string): SharedView | null {
   const isolated = byModel('i')
   return {
     version,
-    models: read(params.get('m')) ?? [],
+    // Empty when every model is off, which is not the same as a damaged link.
+    models: read(params.get('m')) ?? (params.get('m') === '' ? [] : [0]),
     storey: read(params.get('l'), 1)?.[0] ?? null,
     camera: { center: [x, y, z], height, aspect, polar, azimuth },
     isOrthographic: params.has('o'),

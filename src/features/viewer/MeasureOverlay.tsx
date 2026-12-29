@@ -1,6 +1,7 @@
 import { XIcon } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState, type RefObject } from 'react'
-import { measure, type MeasureKind, type Point, type Snap } from '@/engine/measure'
+import { measure, type MeasureKind, type Point } from '@/engine/measure'
+import type { Snap } from '@/engine/snap'
 import type { Viewer } from '@/engine/Viewer'
 import { useMessages } from '@/features/preferences/messages'
 import { usePreferences } from '@/features/preferences/store'

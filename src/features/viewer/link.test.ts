@@ -33,6 +33,9 @@ describe('link', () => {
     expect(readLink('')).toBeNull()
     expect(readLink('#section')).toBeNull()
     expect(readLink('#v=1&c=1_2_x')).toBeNull()
+    const camera = 'v=1&c=1_2_3_40_1.6_0.9_0'
+    expect(readLink(camera)?.models).toEqual([0])
+    expect(readLink(`${camera}&m=`)?.models).toEqual([])
     const broken = readLink(`${writeLink(view)}`.replace('hiddenLine', 'neon').replace('p=material', 'p=x'))!
     expect(broken).toMatchObject({ style: 'shaded', colorBy: null, storey: 2 })
   })

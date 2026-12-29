@@ -238,9 +238,14 @@ async function readManifest(): Promise<Record<string, ModelAsset>> {
   return JSON.parse(await readFile(manifestPath, 'utf8'))
 }
 
-const { version } = JSON.parse(
-  await readFile(path.join(root, 'node_modules/@thatopen/fragments/package.json'), 'utf8'),
-) as { version: string }
+/** Both take part in the conversion. */
+const versions = await Promise.all(
+  ['@thatopen/fragments', 'web-ifc'].map(async (name) => {
+    const file = path.join(root, 'node_modules', name, 'package.json')
+    const { version } = JSON.parse(await readFile(file, 'utf8')) as { version: string }
+    return `${name}@${version}`
+  }),
+)
 
 const models = catalog.flatMap((project) => project.models)
 const duplicate = models.find((model, i) => models.findIndex((m) => m.id === model.id) !== i)
@@ -259,8 +264,9 @@ for (const model of models) {
     throw new Error(`"${model.id}" needs models/sources/${model.source}, which does not exist`)
   }
   const source = new Uint8Array(await readFile(sourcePath))
-  // The converter version and manifest format are part of the hash, so upgrading it rebuilds everything.
-  const hash = createHash('sha256').update(FORMAT).update(version).update(source).digest('hex').slice(0, 8)
+  // The versions and the manifest format are part of the hash, so upgrading rebuilds everything.
+  // Browsers keep these files for a year (vercel.json): a file that changes needs another name.
+  const hash = createHash('sha256').update(FORMAT).update(versions.join()).update(source).digest('hex').slice(0, 8)
   const file = `${model.id}.${hash}.frag`
   const elementsFile = `${model.id}.${hash}.json`
   const known = previous[model.id]
