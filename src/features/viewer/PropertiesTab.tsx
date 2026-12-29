@@ -1,12 +1,12 @@
-import { CheckIcon, CopyIcon, CursorClickIcon, XIcon } from '@phosphor-icons/react'
-import { useEffect, useRef, useState, type ComponentProps } from 'react'
+import { CursorClickIcon } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { CopyButton } from '@/components/CopyButton'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import { Button } from '@/components/ui/button'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { useMessages } from '@/features/preferences/messages'
 import { propertiesToText, type ElementProperties, type PropertyValue } from './properties'
@@ -115,30 +115,3 @@ function Property({ name, value }: { name: string; value: PropertyValue }) {
 /** IFC values are shown as authored; only long decimals are shortened. */
 const format = (value: PropertyValue) =>
   typeof value === 'number' ? String(Number(value.toFixed(4))) : String(value)
-
-function CopyButton({ text, children, ...props }: ComponentProps<typeof Button> & { text: string }) {
-  const t = useMessages()
-  const [result, setResult] = useState<'copied' | 'copyError' | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
-
-  async function copy() {
-    let next: typeof result = 'copied'
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      next = 'copyError'
-    }
-    setResult(next)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => setResult(null), 1500)
-  }
-
-  return (
-    <Button onClick={copy} {...props}>
-      {result === 'copied' ? <CheckIcon /> : result === 'copyError' ? <XIcon /> : <CopyIcon />}
-      {children}
-      <span role="status" className="sr-only">{result && t[result]}</span>
-    </Button>
-  )
-}

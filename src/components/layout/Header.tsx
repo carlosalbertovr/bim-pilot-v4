@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useMessages } from '@/features/preferences/messages'
 import { usePreferences, type Theme } from '@/features/preferences/store'
+import { ShareButton } from '@/features/viewer/ShareButton'
 import { project } from '@/features/viewer/store'
 import type { Locale } from '../../../models/catalog'
 
@@ -22,6 +23,7 @@ export function Header() {
       <span className="font-semibold">BIM Pilot</span>
       <h1 className="truncate text-muted-foreground">{project.name[locale]}</h1>
       <div className="ml-auto flex items-center gap-1">
+        <ShareButton />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" aria-label={`${t.language}: ${locale.toUpperCase()}`}>

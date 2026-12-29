@@ -118,3 +118,49 @@ export function frameParallel(
     .addScaledVector(forward, range(forward).middle)
   return { target, height: height * metresPerPixel }
 }
+
+/** What is seen through the free part of the screen, so that it can be shown on another one. */
+export interface Framing {
+  /** In the middle of the free part, as far as what the camera looks at. */
+  center: Vector3
+  /** Metres from top to bottom of the free part, at that distance. */
+  height: number
+  /** Of the free part, width by height. */
+  aspect: number
+}
+
+/** `direction` goes from the target to the camera, and `height` is in metres on the whole screen. */
+export function toFraming(target: Vector3, direction: Vector3, height: number, screen: Screen): Framing {
+  const free = freePart(screen)
+  const metresPerPixel = height / screen.height
+  return {
+    center: target.clone().add(toFreeCenter(direction, screen).multiplyScalar(metresPerPixel)),
+    height: free.height * metresPerPixel,
+    aspect: free.width / free.height,
+  }
+}
+
+/** The opposite. When the free part has another shape, more is seen, never less. */
+export function fromFraming({ center, height, aspect }: Framing, direction: Vector3, screen: Screen) {
+  const free = freePart(screen)
+  const metresPerPixel = Math.max(height / free.height, (height * aspect) / free.width)
+  return {
+    target: center.clone().sub(toFreeCenter(direction, screen).multiplyScalar(metresPerPixel)),
+    height: screen.height * metresPerPixel,
+  }
+}
+
+const freePart = ({ width, height, insets }: Screen) => ({
+  width: Math.max(width - insets.left - insets.right, 1),
+  height: Math.max(height - insets.top - insets.bottom, 1),
+})
+
+/** From the middle of the screen to the middle of its free part, with pixels as units. */
+function toFreeCenter(direction: Vector3, { insets }: Screen) {
+  const forward = direction.clone().normalize()
+  const right = new Vector3(0, 1, 0).cross(forward).normalize()
+  const up = forward.clone().cross(right)
+  return right
+    .multiplyScalar((insets.left - insets.right) / 2)
+    .addScaledVector(up, (insets.bottom - insets.top) / 2)
+}

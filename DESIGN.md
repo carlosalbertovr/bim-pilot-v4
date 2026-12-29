@@ -75,7 +75,7 @@ Geist Sans for everything, with equal-width figures. 14px for controls, 13px for
 
 ## Layout
 
-- **Top bar:** 44px. Logo, project, language and theme. Nothing else.
+- **Top bar:** 44px. Logo, project, copy link, language and theme. Nothing else.
 - **Rail:** a 48px column of icons at the left edge: Navigation, Properties, Tree, Quantities, Models and Display. Each one changes the panel; the icon of the open one closes it.
 - **Panel:** 320px, floating beside the rail, with its title and a close button. It is as tall as its content, up to the height of the screen, and scrolls inside. When it is closed, selecting in the model does not open it.
 - **Bar:** at the bottom centre, only icons. Measure opens a menu; the button then shows what is being measured. Only two notices appear above the bar: something is hidden or isolated, and there are sections. No instructions float over the model: they go in tooltips and menus.
@@ -95,6 +95,8 @@ Geist Sans for everything, with equal-width figures. 14px for controls, 13px for
 **Projection:** a button of the bar changes the 3D view between perspective and orthographic from the same place. Its icon and tooltip say what it changes to. It is not shown in plans, which are always orthographic.
 
 **Standard views:** a menu of the bar, only in 3D: isometric, top, front, back and both sides. They turn the perspective off, because they are read as drawings; the projection button turns it on again. The front is the side where the courtyard opens. Their directions are in `src/engine/framing.ts`.
+
+**Link:** “Copy link” in the top bar puts everything that is seen after the `#` of the address, so no server is needed. The panel, the grid and the measurements are not in it, and the language and theme stay those of whoever opens it. The view is saved for the part that the panel leaves free, so it also fits a screen of another shape. If the models have changed since, the view opens without the element and without what was hidden.
 
 The camera frames the building in the space the panel and the bar leave free.
 

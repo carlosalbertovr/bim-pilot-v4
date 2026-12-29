@@ -1,6 +1,6 @@
 import { OrthographicCamera, PerspectiveCamera, Vector3, type Camera } from 'three'
 import { expect, it } from 'vitest'
-import { frame, frameParallel, STANDARD_VIEWS, VIEW_DIRECTION, type StandardView } from './framing'
+import { frame, frameParallel, fromFraming, STANDARD_VIEWS, toFraming, VIEW_DIRECTION, type StandardView } from './framing'
 
 // Corners of the school's U shape: the open courtyard corner is missing on purpose.
 const school = [
@@ -64,3 +64,28 @@ function expectToFill(camera: Camera, width: number, height: number, insets: typ
   // The limiting direction reaches the margin on both sides.
   expect(Math.max(right - left, bottom - top)).toBeCloseTo(0.9, 2)
 }
+
+it('shows the same on another screen', () => {
+  const desktop = { width: 1280, height: 750, insets: panel }
+  const mobile = { width: 375, height: 700, insets: { ...none, bottom: 400 } }
+  const direction = VIEW_DIRECTION
+  const seen = frameParallel(school, direction, desktop)
+  const framing = toFraming(seen.target, direction, seen.height, desktop)
+
+  const same = fromFraming(framing, direction, desktop)
+  expect(same.height).toBeCloseTo(seen.height)
+  expect(same.target.distanceTo(seen.target)).toBeLessThan(1e-6)
+
+  const { target, height } = fromFraming(framing, direction, mobile)
+  const [y, x] = [height / 2, (height * mobile.width) / mobile.height / 2]
+  const camera = new OrthographicCamera(-x, x, y, -y, 0.1, 1000)
+  camera.position.copy(target).addScaledVector(direction, 200)
+  camera.lookAt(target)
+  camera.updateMatrixWorld()
+  for (const point of school) {
+    const place = point.clone().project(camera)
+    expect(Math.abs(place.x)).toBeLessThan(1)
+    expect(place.y).toBeLessThan(1)
+    expect(place.y).toBeGreaterThan(-1 + (2 * mobile.insets.bottom) / mobile.height)
+  }
+})

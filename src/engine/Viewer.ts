@@ -21,7 +21,7 @@ import {
   type Look,
   type Style,
 } from './appearance'
-import { frame, frameParallel, STANDARD_VIEWS, VIEW_DIRECTION, type Insets, type StandardView } from './framing'
+import { frame, frameParallel, fromFraming, toFraming, STANDARD_VIEWS, VIEW_DIRECTION, type Insets, type StandardView } from './framing'
 import { ALL_VISIBLE, drawnIds, isDrawnVisible, type Visibility } from './visibility'
 import { enterCut } from './cuts'
 import { chooseSnap, type Point, type Snap, type SnapCandidate } from './measure'
@@ -51,6 +51,21 @@ export interface ElementRef {
 
 /** Local ids of what is drawn in each colour, by model. */
 export type ModelColors = Readonly<Record<string, ReadonlyMap<string, number[]>>>
+
+/** What the free part of the screen shows, as in `Framing`, and from where. */
+export interface CameraState {
+  center: Point
+  height: number
+  aspect: number
+  polar: number
+  azimuth: number
+}
+
+/** `normal` points to the side that is kept. */
+export interface SectionPlace {
+  normal: Point
+  point: Point
+}
 
 interface MeasureEvents {
   onPoint: (snap: Snap) => void
@@ -482,6 +497,33 @@ export class Viewer {
     })
   }
 
+  getCamera(): CameraState {
+    const { controls, threeOrtho, threePersp, projection } = this.world.camera
+    const { polarAngle: polar, azimuthAngle: azimuth, distance } = controls
+    const metres =
+      projection.current === 'Orthographic'
+        ? (threeOrtho.top - threeOrtho.bottom) / threeOrtho.zoom
+        : distance * heightPerMetre(threePersp)
+    const target = controls.getTarget(new THREE.Vector3())
+    const { center, height, aspect } = toFraming(target, directionFrom(polar, azimuth), metres, this.screen)
+    return { center: center.toArray(), height, aspect, polar, azimuth }
+  }
+
+  setCamera({ center, height, aspect, polar, azimuth }: CameraState) {
+    return this.enqueue(async () => {
+      const { controls, threeOrtho, threePersp, projection } = this.world.camera
+      const isFlat = projection.current === 'Orthographic'
+      const direction = directionFrom(polar, azimuth)
+      const framing = { center: new THREE.Vector3(...center), height, aspect }
+      const { target, height: metres } = fromFraming(framing, direction, this.screen)
+      const distance = isFlat ? PARALLEL_DISTANCE : metres / heightPerMetre(threePersp)
+      const position = target.clone().addScaledVector(direction, distance)
+      await controls.setLookAt(...position.toArray(), ...target.toArray(), false)
+      if (isFlat) await controls.zoomTo((threeOrtho.top - threeOrtho.bottom) / metres, false)
+      await this.fragments.core.update(true)
+    })
+  }
+
   /** `isolate` fades the rest of the 3D model until the selection changes. */
   select(element: ElementRef | null, isolate = false) {
     return this.enqueue(async () => {
@@ -591,6 +633,21 @@ export class Viewer {
         await this.components.get(OBC.Clipper).delete(this.world, id)
       }
       await this.fragments.core.update(true)
+    })
+  }
+
+  getSections(): SectionPlace[] {
+    return [...this.sections.values()].map(({ plane }) => ({
+      normal: plane.normal.toArray(),
+      point: plane.helper.position.toArray(),
+    }))
+  }
+
+  addSections(places: SectionPlace[]) {
+    return this.enqueue(async () => {
+      for (const { normal, point } of places) {
+        await this.createSection(new THREE.Vector3(...normal).normalize(), new THREE.Vector3(...point))
+      }
     })
   }
 
@@ -787,26 +844,30 @@ export class Viewer {
       }
       const inwards = squareUp(hit.normal).negate()
       const point = hit.point.clone().addScaledVector(inwards, SECTION_DEPTH)
-      const clipper = this.components.get(OBC.Clipper)
-      const id = clipper.createFromNormalAndCoplanarPoint(this.world, inwards, point)
-      const plane = clipper.list.get(id)!
-      plane.size = SECTION_SIZE
-      plane.controls.setColors(ACCENT.light, ACCENT.light, ACCENT.light, ACCENT.dark)
-      plane.controls.addEventListener('objectChange', () => {
-        this.notifyFollowers()
-        void this.updateCut(id)
-      })
-      plane.onDraggingStarted.add(() => {
-        this.stopHover()
-        this.onSectionPicked(id)
-      })
-      this.sections.set(id, { plane, isUpdating: false, isStale: false })
-      this.stopHover()
-      this.applySections()
-      await this.drawCuts()
-      await this.fragments.core.update(true)
-      if (!this.disposed) this.onSectionAdded(id)
+      await this.createSection(inwards, point)
     })
+  }
+
+  private async createSection(normal: THREE.Vector3, point: THREE.Vector3) {
+    const clipper = this.components.get(OBC.Clipper)
+    const id = clipper.createFromNormalAndCoplanarPoint(this.world, normal, point)
+    const plane = clipper.list.get(id)!
+    plane.size = SECTION_SIZE
+    plane.controls.setColors(ACCENT.light, ACCENT.light, ACCENT.light, ACCENT.dark)
+    plane.controls.addEventListener('objectChange', () => {
+      this.notifyFollowers()
+      void this.updateCut(id)
+    })
+    plane.onDraggingStarted.add(() => {
+      this.stopHover()
+      this.onSectionPicked(id)
+    })
+    this.sections.set(id, { plane, isUpdating: false, isStale: false })
+    this.stopHover()
+    this.applySections()
+    await this.drawCuts()
+    await this.fragments.core.update(true)
+    if (!this.disposed) this.onSectionAdded(id)
   }
 
   /** Redraws one cut while its section moves. Only the last position counts. */
@@ -1301,6 +1362,13 @@ export class Viewer {
     })
   }
 }
+
+/** From the target to the camera. Straight from above there would be no way to know which side is up. */
+const directionFrom = (polar: number, azimuth: number) =>
+  new THREE.Vector3().setFromSphericalCoords(1, Math.max(polar, 1e-4), azimuth)
+
+/** Height seen by a camera with perspective at a distance of one metre. */
+const heightPerMetre = ({ fov }: THREE.PerspectiveCamera) => 2 * Math.tan(THREE.MathUtils.degToRad(fov / 2))
 
 /** Faces that are almost level or upright, like a roof with a slight slope, count as exact. */
 function squareUp(normal: THREE.Vector3) {

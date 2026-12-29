@@ -1,11 +1,13 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, type RefObject } from 'react'
 import type { Insets } from '@/engine/framing'
 import type { Viewer, ViewState } from '@/engine/Viewer'
 import { usePreferences, type Theme } from '@/features/preferences/store'
 import { colorGroups, modelColors } from './coloring'
 import { elementsOf, loadMissing, useElementLists } from './elementList'
 import { parseProperties } from './properties'
+import { openLink } from './share'
 import { mainModel, project, storeysOf, useViewer } from './store'
+import { isEverythingVisible } from '@/engine/visibility'
 import { CUT_ABOVE_FLOOR } from './storeys'
 
 const systemDark = matchMedia('(prefers-color-scheme: dark)')
@@ -36,10 +38,12 @@ function readInsets(container: HTMLElement): Insets {
   }
 }
 
+/** The one on the page, for what is outside the canvas. */
+export const engine: { current: Viewer | null } = { current: null }
+
 /** Starts the 3D engine in `container` and keeps it in step with the stores. */
 export function useEngine(container: RefObject<HTMLDivElement | null>) {
   const attempt = useViewer((state) => state.attempt)
-  const engine = useRef<Viewer | null>(null)
 
   useEffect(() => {
     const element = container.current
@@ -77,7 +81,9 @@ export function useEngine(container: RefObject<HTMLDivElement | null>) {
       instance.onSectionAdded = (id) => useViewer.getState().addSection(id)
       instance.onSectionPicked = (id) => useViewer.getState().activateSection(id)
       cleanups.push(connect(instance))
-      useViewer.setState({ status: 'ready' })
+      // A link that fails still leaves the building on the screen.
+      await openLink(instance).catch(console.error)
+      if (active) useViewer.setState({ status: 'ready' })
     }
 
     start(element).catch(fail)
@@ -90,12 +96,22 @@ export function useEngine(container: RefObject<HTMLDivElement | null>) {
     }
   }, [attempt, container])
 
+  // The same page may be given another link.
+  useEffect(() => {
+    const reload = () => location.reload()
+    addEventListener('hashchange', reload)
+    return () => removeEventListener('hashchange', reload)
+  }, [])
+
   return engine
 }
 
 function connect(viewer: Viewer) {
   let connected = true
   const report = (error: unknown) => connected && console.error(error)
+
+  /** Nothing moves while a link is being opened. */
+  const animates = () => useViewer.getState().status === 'ready' && !reducedMotion.matches
 
   const applyTheme = () =>
     viewer.setTheme(resolveTheme(usePreferences.getState().theme)).catch(report)
@@ -104,7 +120,7 @@ function connect(viewer: Viewer) {
     const { selection, fromTree } = useViewer.getState()
     void viewer.select(selection, fromTree).catch(report)
     if (!selection) return
-    if (fromTree) void viewer.reveal(selection, !reducedMotion.matches).catch(report)
+    if (fromTree) void viewer.reveal(selection, animates()).catch(report)
     const item = await viewer.getItem(selection)
     if (item && connected && useViewer.getState().selection === selection) {
       useViewer.setState({ properties: parseProperties(item) })
@@ -145,9 +161,13 @@ function connect(viewer: Viewer) {
       state.storeyId !== previous.storeyId ||
       state.models !== previous.models
     ) {
-      viewer.setView(currentView(), !reducedMotion.matches).catch(report)
+      viewer.setView(currentView(), animates()).catch(report)
     }
     if (state.visibility !== previous.visibility) viewer.setVisibility(state.visibility).catch(report)
+    if (state.visibility !== previous.visibility || state.models !== previous.models) {
+      // A link needs the lists to say what is hidden, and copying cannot wait for them.
+      if (!isEverythingVisible(state.visibility)) loadMissing(project.models.filter(({ id }) => state.models[id] === 'on'))
+    }
     if (state.colorBy !== previous.colorBy || (state.colorBy && state.models !== previous.models)) applyColors()
     if (state.style !== previous.style) viewer.setStyle(state.style).catch(report)
     if (state.isOrthographic !== previous.isOrthographic) {

@@ -8,6 +8,7 @@ The bar at the bottom measures lengths, areas and angles, makes sections, change
 Elements can be hidden or isolated from the tree, or with a right click in the model (a long press on touch).
 The 3D model can be coloured by category, level, material, or exterior and interior, with a legend.
 A menu moves the camera to the front, back, sides, top or isometric view, without perspective.
+“Copy link” gives an address that opens the same view: camera, level, models, style, colours, sections, selected element and what is hidden.
 A table adds up the number, area and volume of what is visible, and can be downloaded as CSV.
 A section starts with a double click on a face. It can then be dragged by its arrow, flipped, hidden or deleted.
 
