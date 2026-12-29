@@ -49,6 +49,9 @@ export interface ElementRef {
   parts?: number[]
 }
 
+/** Local ids of what is drawn in each colour, by model. */
+export type ModelColors = Readonly<Record<string, ReadonlyMap<string, number[]>>>
+
 interface MeasureEvents {
   onPoint: (snap: Snap) => void
   /** The point under the cursor, if any. */
@@ -181,6 +184,8 @@ export class Viewer {
   private press: { x: number; y: number; isMenu: boolean } | null = null
   private longPress = 0
   private visibility: Visibility = ALL_VISIBLE
+  /** Colours by property. They replace those of the style in 3D. */
+  private colors: ModelColors | null = null
   private measuring: MeasureEvents | null = null
   private readonly followers = new Set<() => void>()
   private hover: { x: number; y: number } | null = null
@@ -412,7 +417,7 @@ export class Viewer {
       const planChanged = view.plan !== this.view.plan
       const wasDrawing = this.isDrawing
       this.view = view
-      if (this.isDrawing !== wasDrawing) {
+      if (this.isDrawing !== wasDrawing || (planChanged && this.colors)) {
         await this.clearHighlight()
         await this.applyAppearance()
         await this.highlight()
@@ -440,6 +445,18 @@ export class Viewer {
       if (style === this.style) return
       this.style = style
       await this.restyle()
+    })
+  }
+
+  setColors(colors: ModelColors | null) {
+    return this.enqueue(async () => {
+      if (colors === this.colors) return
+      this.colors = colors
+      if (this.view.plan) return
+      await this.clearHighlight()
+      for (const model of this.models.values()) await this.paint(model)
+      await this.highlight()
+      await this.fragments.core.update(true)
     })
   }
 
@@ -1120,6 +1137,14 @@ export class Viewer {
   }
 
   private async paint({ fragments, layers }: LoadedModel, only?: Set<number>) {
+    const colors = this.view.plan ? undefined : this.colors?.[fragments.modelId]
+    if (colors) {
+      for (const [color, all] of colors) {
+        const ids = only === undefined ? all : all.filter((id) => only.has(id))
+        if (ids.length) await fragments.setColor(ids, new THREE.Color(color))
+      }
+      return
+    }
     const { palette } = this.look
     for (const layer of Object.keys(layers) as Layer[]) {
       const ids = only === undefined ? layers[layer] : layers[layer].filter((id) => only.has(id))

@@ -1,53 +1,36 @@
 import {
   CaretRightIcon,
-  DotsThreeIcon,
-  EyeIcon,
   EyeSlashIcon,
   MagnifyingGlassIcon,
-  SelectionIcon,
   XIcon,
 } from '@phosphor-icons/react'
-import { useEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { isEverythingVisible, isVisible } from '@/engine/visibility'
 import { useMessages } from '@/features/preferences/messages'
 import { usePreferences } from '@/features/preferences/store'
 import { cn } from '@/lib/utils'
-import { useElementLists, type ListedElement } from './elementList'
+import { ListError } from './ListError'
+import { RowActions } from './RowActions'
 import { buildTree, elementKey, findPath, refsOf, search, visibleRows, type TreeRow } from './treeRows'
-import { project, storeysOf, useViewer } from './store'
+import { storeysOf, useViewer } from './store'
+import { useActiveElements } from './useActiveElements'
 
 /** Every element of the models that are on, with a search box. */
 export function ElementTree() {
   const t = useMessages()
-  const ready = useViewer((state) => state.status === 'ready')
   const models = useViewer((state) => state.models)
   const selection = useViewer((state) => state.selection)
   const { query, open, limits } = useViewer((state) => state.tree)
   const { setQuery, openPath } = useViewer.getState()
-  const lists = useElementLists((state) => state.lists)
-  const load = useElementLists((state) => state.load)
   const input = useRef<HTMLInputElement>(null)
   const number = new Intl.NumberFormat(usePreferences((state) => state.locale))
 
-  const active = useMemo(() => project.models.filter(({ id }) => models[id] === 'on'), [models])
-  useEffect(() => {
-    // The 3D model goes first; a failed list waits for the visitor to try again.
-    if (ready) for (const model of active) if (!useElementLists.getState().lists[model.id]) void load(model)
-  }, [ready, active, load])
-
-  const failed = active.filter(({ id }) => lists[id] === 'error')
-  const pending = active.some(({ id }) => !lists[id] || lists[id] === 'loading')
+  const { active, elements, failed, pending } = useActiveElements()
   const searching = query.trim() !== ''
 
-  const found = useMemo(() => {
-    const all = active.flatMap(({ id }): ListedElement[] => {
-      const list = lists[id]
-      return Array.isArray(list) ? list : []
-    })
-    return search(all, query, t)
-  }, [active, lists, query, t])
+  const found = useMemo(() => search(elements, query, t), [elements, query, t])
   const tree = useMemo(() => {
     const storeys = storeysOf(models)
     return buildTree(found, t, active.map(({ id, discipline }) => ({ id, name: t[discipline], storeys })))
@@ -115,18 +98,7 @@ export function ElementTree() {
           <p className="mt-1 text-muted-foreground">{t.noResultsHelp}</p>
         </div>
       )}
-      {failed.length > 0 && (
-        <div role="alert" className="px-2 pb-2">
-          <p className="text-destructive">{t.listError}</p>
-          <Button
-            variant="outline"
-            onClick={() => failed.forEach((model) => void load(model))}
-            className="mt-2 pointer-coarse:h-11"
-          >
-            {t.retry}
-          </Button>
-        </div>
-      )}
+      <ListError failed={failed} />
     </>
   )
 }
@@ -144,7 +116,7 @@ function Tree({ rows, selected }: { rows: TreeRow[]; selected: string | null }) 
   const selectFromTree = useViewer((state) => state.selectFromTree)
   const visibility = useViewer((state) => state.visibility)
   const menuRow = useViewer((state) => state.menu.row)
-  const { hide, show, isolate, openMenu } = useViewer.getState()
+  const { openMenu } = useViewer.getState()
   const list = useRef<HTMLUListElement>(null)
   const [current, setCurrent] = useState<string | null>(null)
   const keys = new Set(rows.map(({ node }) => node.key))
@@ -251,50 +223,16 @@ function Tree({ rows, selected }: { rows: TreeRow[]; selected: string | null }) 
             {isHidden && <EyeSlashIcon aria-hidden className="size-4 shrink-0" />}
             {isGroup && <span className="font-normal text-muted-foreground">{number.format(node.count)}</span>}
             {!more && (
-              <>
-                {/* Over the count, so that the row does not change size. */}
-                <span className="absolute inset-y-0 right-1 hidden items-center rounded-md bg-inherit group-hover:flex pointer-coarse:hidden!">
-                  <RowButton label={t.isolate} onClick={() => isolate(refsOf(node))}>
-                    <SelectionIcon />
-                  </RowButton>
-                  <RowButton
-                    label={isHidden ? t.show : t.hide}
-                    onClick={() => (isHidden ? show : hide)(refsOf(node))}
-                  >
-                    {isHidden ? <EyeSlashIcon /> : <EyeIcon />}
-                  </RowButton>
-                </span>
-                <RowButton
-                  label={t.moreActions}
-                  onClick={(event) => openRowMenu(event.currentTarget, row)}
-                  className="hidden size-10 pointer-coarse:flex"
-                >
-                  <DotsThreeIcon />
-                </RowButton>
-              </>
+              <RowActions
+                getRefs={() => refsOf(node)}
+                isHidden={isHidden}
+                tabIndex={-1}
+                onMenu={(button) => openRowMenu(button, row)}
+              />
             )}
           </li>
         )
       })}
     </ul>
-  )
-}
-
-/** For the mouse and touch. With the keyboard, the same actions are in the menu of the row. */
-function RowButton({ label, onClick, className, ...props }: ComponentProps<typeof Button> & { label: string }) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon-xs"
-      tabIndex={-1}
-      title={label}
-      aria-label={label}
-      onClick={(event) => {
-        event.stopPropagation()
-        onClick?.(event)
-      }}
-      className={cn('text-inherit hover:bg-foreground/10 hover:text-inherit', className)}
-      {...props}
-    />
   )
 }

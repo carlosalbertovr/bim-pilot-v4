@@ -6,6 +6,7 @@ There is no server and no upload: the models ship with the app.
 The model fills the screen. A bar of icons at the left opens a floating panel with five views: levels (each one opens its 2D plan), IFC properties of the selected element, the element tree with search, the loaded models, and the visual style of the 3D model (shaded, with edges, with shadows, conceptual, hidden line, x-ray or wireframe).
 The bar at the bottom measures lengths, areas and angles, makes sections, changes between perspective and orthographic, fits the building and shows a grid.
 Elements can be hidden or isolated from the tree, or with a right click in the model (a long press on touch).
+The 3D model can be coloured by category, level, material, or exterior and interior, with a legend.
 A section starts with a double click on a face. It can then be dragged by its arrow, flipped, hidden or deleted.
 
 ## Structure

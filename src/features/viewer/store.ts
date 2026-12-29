@@ -4,6 +4,7 @@ import type { Style } from '@/engine/appearance'
 import type { ElementRef } from '@/engine/Viewer'
 import { ALL_VISIBLE, hide, isEverythingVisible, isolate, isVisible, show, type Visibility } from '@/engine/visibility'
 import { projects } from '@/features/catalog/projects'
+import type { ColorProperty } from './coloring'
 import { PAGE } from './treeRows'
 import type { ElementProperties } from './properties'
 import { mergeStoreys } from './storeys'
@@ -54,6 +55,8 @@ interface ViewerStore {
   tool: Tool | null
   /** How the 3D model is drawn. */
   style: Style
+  /** Property that colours the 3D model. null leaves the colours of the style. */
+  colorBy: ColorProperty | null
   /** The 3D view has no perspective. Plans never do. */
   isOrthographic: boolean
   grid: boolean
@@ -90,6 +93,8 @@ interface ViewerStore {
   setTool: (tool: Tool | null) => void
   /** Returns to 3D, because plans have their own look. */
   setStyle: (style: Style) => void
+  /** Also returns to 3D. A wireframe has no surfaces to colour, so the two exclude each other. */
+  setColorBy: (property: ColorProperty | null) => void
   toggleProjection: () => void
   toggleGrid: () => void
   addSection: (id: string) => void
@@ -126,6 +131,7 @@ const initial = {
   menu: { isOpen: false, x: 0, y: 0, refs: [], row: null },
   tool: null,
   style: 'shaded' as const,
+  colorBy: null,
   isOrthographic: false,
   grid: false,
   sections: [],
@@ -241,7 +247,12 @@ export const useViewer = create<ViewerStore>()((set, get) => ({
     }),
   setStyle: (style) => {
     if (get().storeyId) get().setStorey(null)
-    set({ style })
+    set({ style, ...(style === 'wireframe' && { colorBy: null }) })
+  },
+  setColorBy: (colorBy) => {
+    const { storeyId, setStorey, style } = get()
+    if (storeyId) setStorey(null)
+    set({ colorBy, ...(colorBy && style === 'wireframe' && { style: 'shaded' }) })
   },
   toggleProjection: () => set(({ isOrthographic }) => ({ isOrthographic: !isOrthographic })),
   toggleGrid: () => set(({ grid }) => ({ grid: !grid })),

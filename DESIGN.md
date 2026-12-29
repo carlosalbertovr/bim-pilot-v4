@@ -84,6 +84,8 @@ Geist Sans for everything, with equal-width figures. 14px for controls, 13px for
 
 **Visual styles** (Display) only change the 3D model; a plan is always a drawing, so choosing a style there returns to 3D. Their colours are in `src/engine/appearance.ts`. Hidden line, x-ray and wireframe follow the theme; the others look the same in both. The selected element is always solid.
 
+**Colour by property** (Display, below the styles) replaces the colours of the style in 3D. There are seven, in a fixed order that neighbours can be told apart in with any colour vision; none is blue-green, the colour of the selection. What does not fit is mid grey (“Other”), and what the IFC does not say is light grey (“No data”). A value keeps its colour when models are turned on or off. Each row of the legend can be hidden or isolated, like a tree row. A wireframe has no surfaces, so it excludes colours. Only offer properties that are filled in for most elements.
+
 **Ghost:** choosing an element in the tree fades the rest of the 3D model, its cuts and edges, whatever the style, until the element is deselected or another one is picked in the model. Plans do not fade.
 
 **Hide and isolate:** the icons of a tree row, shown on hover, or the menu of a right click in the tree or the model. On touch, rows have a button that opens the menu, and the model a long press. Hidden rows are grey with a crossed eye. While something is hidden, the notice with “Show all” stays. It applies to the 3D model, plans, cuts and edges.

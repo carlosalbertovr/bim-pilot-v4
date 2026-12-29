@@ -109,6 +109,14 @@ describe('panel', () => {
     expect(state()).toMatchObject({ tab: 'tree', selection: wall, menu: { isOpen: true, refs: [wall] } })
   })
 
+  it('never colours a wireframe', () => {
+    state().setStyle('wireframe')
+    state().setColorBy('material')
+    expect(state()).toMatchObject({ style: 'shaded', colorBy: 'material' })
+    state().setStyle('wireframe')
+    expect(state().colorBy).toBeNull()
+  })
+
   it('returns to 3D when a style is chosen in a plan', () => {
     state().setStorey(storey('Roof'))
     state().setStyle('wireframe')

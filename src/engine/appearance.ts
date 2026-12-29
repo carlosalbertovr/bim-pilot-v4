@@ -104,6 +104,14 @@ export function faded(look: Look): Look {
   }
 }
 
+/**
+ * Colours for the values of a property, in this order. Neighbours can be told apart with any
+ * colour vision. There is no blue-green: it is the colour of what is selected.
+ */
+export const SERIES = ['#257de0', '#f47230', '#6a4ce2', '#f2a600', '#ee7fac', '#008a17', '#ec4647']
+export const OTHER_COLOR = '#858585'
+export const NO_DATA_COLOR = '#dcdcdc'
+
 export const SECTION = {
   light: { solid: '#262626', thin: '#7a7a7a' },
   dark: { solid: '#f5f5f5', thin: '#8f8f8f' },

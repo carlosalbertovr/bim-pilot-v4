@@ -16,6 +16,8 @@ export interface Model extends CatalogModel {
   bytes: number
   elements: number
   storeys: Storey[]
+  /** Share of the surface of the model, from 0 to 1, of each material or combination of them. */
+  materials: Record<string, { exterior: number; rest: number }>
 }
 
 export interface Project extends Omit<CatalogProject, 'models'> {
@@ -28,6 +30,8 @@ interface Asset {
   bytes: number
   elements: number
   storeys: Storey[]
+  /** Share of the surface of the model, from 0 to 1, of each material or combination of them. */
+  materials: Record<string, { exterior: number; rest: number }>
 }
 
 type Assets = Record<string, Asset>

@@ -1,5 +1,5 @@
 import type { ItemData } from '@thatopen/fragments'
-import { kindOf, type ElementKind } from './elementKinds'
+import { kindOf, type ElementKind } from './elementKinds.ts'
 
 export type PropertyValue = string | number | boolean
 

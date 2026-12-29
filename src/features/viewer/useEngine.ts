@@ -2,6 +2,8 @@ import { useEffect, useRef, type RefObject } from 'react'
 import type { Insets } from '@/engine/framing'
 import type { Viewer, ViewState } from '@/engine/Viewer'
 import { usePreferences, type Theme } from '@/features/preferences/store'
+import { colorGroups, modelColors } from './coloring'
+import { elementsOf, loadMissing, useElementLists } from './elementList'
 import { parseProperties } from './properties'
 import { mainModel, project, storeysOf, useViewer } from './store'
 import { CUT_ABOVE_FLOOR } from './storeys'
@@ -122,6 +124,15 @@ function connect(viewer: Viewer) {
     }
   }
 
+  const applyColors = () => {
+    const { colorBy, models } = useViewer.getState()
+    if (!colorBy) return void viewer.setColors(null).catch(report)
+    const active = project.models.filter(({ id }) => models[id] === 'on')
+    loadMissing(active)
+    const elements = elementsOf(active, useElementLists.getState().lists)
+    viewer.setColors(modelColors(colorGroups(colorBy, elements, project.models))).catch(report)
+  }
+
   const unsubscribeViewer = useViewer.subscribe((state, previous) => {
     if (state.models !== previous.models) {
       for (const [id, status] of Object.entries(state.models)) {
@@ -137,6 +148,7 @@ function connect(viewer: Viewer) {
       viewer.setView(currentView(), !reducedMotion.matches).catch(report)
     }
     if (state.visibility !== previous.visibility) viewer.setVisibility(state.visibility).catch(report)
+    if (state.colorBy !== previous.colorBy || (state.colorBy && state.models !== previous.models)) applyColors()
     if (state.style !== previous.style) viewer.setStyle(state.style).catch(report)
     if (state.isOrthographic !== previous.isOrthographic) {
       viewer.setProjection(state.isOrthographic).catch(report)
@@ -152,6 +164,9 @@ function connect(viewer: Viewer) {
     }
     if (state.selection !== previous.selection) readSelection().catch(report)
   })
+  const unsubscribeLists = useElementLists.subscribe(() => {
+    if (useViewer.getState().colorBy) applyColors()
+  })
   const unsubscribePreferences = usePreferences.subscribe((state, previous) => {
     if (state.theme !== previous.theme) void applyTheme()
   })
@@ -161,6 +176,7 @@ function connect(viewer: Viewer) {
   return () => {
     connected = false
     unsubscribeViewer()
+    unsubscribeLists()
     unsubscribePreferences()
     systemDark.removeEventListener('change', applyTheme)
   }

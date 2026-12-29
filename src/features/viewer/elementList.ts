@@ -12,6 +12,9 @@ export interface ListedElement {
   type: string
   tag: string
   storeyId: string
+  /** As authored. Several are joined with " + ". */
+  material: string | null
+  isExternal: boolean | null
 }
 
 type ListState = ListedElement[] | 'loading' | 'error'
@@ -41,18 +44,32 @@ export const useElementLists = create<ElementLists>()((set, get) => ({
   },
 }))
 
+/** A list that failed waits for the visitor to try again. */
+export function loadMissing(models: Model[]) {
+  const { lists, load } = useElementLists.getState()
+  for (const model of models) if (!lists[model.id]) void load(model)
+}
+
+export const elementsOf = (models: Pick<Model, 'id'>[], lists: ElementLists['lists']) =>
+  models.flatMap(({ id }): ListedElement[] => {
+    const list = lists[id]
+    return Array.isArray(list) ? list : []
+  })
+
 export function readElements(
   model: Pick<Model, 'id' | 'storeys'>,
-  { types, elements }: ElementFile,
+  { types, materials, elements }: ElementFile,
 ): ListedElement[] {
   const named = types.map(([category, name]) => ({ category, kind: kindOf(category), type: typeName(name) }))
   const storeyIds = model.storeys.map(storeyKey)
   return elements
-    .map(([localId, type, storey, tag, parts]) => ({
+    .map(([localId, type, storey, tag, material, external, parts]) => ({
       ...named[type],
       ref: { modelId: model.id, localId, parts },
       tag,
       storeyId: storeyIds[storey],
+      material: materials[material] ?? null,
+      isExternal: external < 0 ? null : external === 1,
     }))
     // Flights are parts of a stair that is already in the list.
     .filter(({ category }) => category !== 'IFCSTAIRFLIGHT')

@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { STYLES, type Style } from '@/engine/appearance'
 import { useMessages } from '@/features/preferences/messages'
+import { ColorBy } from './ColorBy'
 import { useViewer } from './store'
 
 const ICONS: Record<Style, typeof CubeIcon> = {
@@ -31,29 +32,32 @@ export function DisplayTab() {
   const setStyle = useViewer((state) => state.setStyle)
 
   return (
-    <ul>
-      {STYLES.map((style) => {
-        const Icon = ICONS[style]
-        const isCurrent = !isPlan && style === current
-        const { name, help } = t.styles[style]
-        return (
-          <li key={style}>
-            <Button
-              variant={isCurrent ? 'secondary' : 'ghost'}
-              disabled={!ready}
-              aria-pressed={isCurrent}
-              onClick={() => setStyle(style)}
-              className="h-auto w-full justify-start gap-2.5 py-1.5 text-left aria-pressed:[&_svg]:text-brand [&_svg]:text-muted-foreground"
-            >
-              <Icon className="size-5" />
-              <span className="min-w-0">
-                <span className="block">{name}</span>
-                <span className="block text-xs font-normal text-muted-foreground">{help}</span>
-              </span>
-            </Button>
-          </li>
-        )
-      })}
-    </ul>
+    <>
+      <ul>
+        {STYLES.map((style) => {
+          const Icon = ICONS[style]
+          const isCurrent = !isPlan && style === current
+          const { name, help } = t.styles[style]
+          return (
+            <li key={style}>
+              <Button
+                variant={isCurrent ? 'secondary' : 'ghost'}
+                disabled={!ready}
+                aria-pressed={isCurrent}
+                onClick={() => setStyle(style)}
+                className="h-auto w-full justify-start gap-2.5 py-1.5 text-left aria-pressed:[&_svg]:text-brand [&_svg]:text-muted-foreground"
+              >
+                <Icon className="size-5" />
+                <span className="min-w-0">
+                  <span className="block">{name}</span>
+                  <span className="block text-xs font-normal text-muted-foreground">{help}</span>
+                </span>
+              </Button>
+            </li>
+          )
+        })}
+      </ul>
+      <ColorBy />
+    </>
   )
 }

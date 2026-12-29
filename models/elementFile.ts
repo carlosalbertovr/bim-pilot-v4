@@ -5,11 +5,21 @@
 export interface ElementFile {
   /** IFC category and authored name, without the tag. */
   types: [category: string, name: string][]
+  materials: string[]
   /**
    * `type` and `storey` are positions in `types` and in the storeys of the model.
+   * `material` is a position in `materials`, or -1. `external` is 1, 0, or -1 when the IFC does not say.
    * `parts` appears only in elements without geometry of their own, like a stair made of flights.
    */
-  elements: [localId: number, type: number, storey: number, tag: string, parts?: number[]][]
+  elements: [
+    localId: number,
+    type: number,
+    storey: number,
+    tag: string,
+    material: number,
+    external: number,
+    parts?: number[],
+  ][]
 }
 
 /** Surroundings (terrain, trees, cars) and rebar: they hide the building or sit inside it. */
