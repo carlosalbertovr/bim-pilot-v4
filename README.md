@@ -3,6 +3,8 @@
 Static IFC viewer built with React, Vite, shadcn/ui and [That Open Engine](https://docs.thatopen.com/intro).
 There is no server and no upload: the models ship with the app.
 
+Live at [bim-pilot-v2.carlosalberto.me](https://bim-pilot-v2.carlosalberto.me).
+
 The model fills the screen. A bar of icons at the left opens a floating panel with five views: levels (each one opens its 2D plan), IFC properties of the selected element, the element tree with search, the loaded models, and the visual style of the 3D model (shaded, with edges, with shadows, conceptual, hidden line, x-ray or wireframe).
 The bar at the bottom measures lengths, areas and angles, makes sections, changes between perspective and orthographic, fits the building and shows a grid.
 Elements can be hidden or isolated from the tree, or with a right click in the model (a long press on touch).
@@ -48,6 +50,16 @@ npm run dev
 3. Run `npm run models:build`.
 
 The script writes `public/models/*.frag`, a `.json` next to each one with its list of elements (for the tree and the search), and `src/generated/models.json`. They are generated, so they are not in Git.
+
+## Deployment
+
+The site runs on AWS Amplify Gen 3, as the app `bim-pilot-v2` in `eu-north-1`. `amplify.jsonc` has its build settings.
+Pushing to GitHub does not deploy. These commands upload the working folder, so commit first:
+
+```bash
+aws amplifygen3 deploy                # preview
+aws amplifygen3 deploy -e production  # the public site
+```
 
 ## Credits
 

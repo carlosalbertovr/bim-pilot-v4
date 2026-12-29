@@ -265,7 +265,7 @@ for (const model of models) {
   }
   const source = new Uint8Array(await readFile(sourcePath))
   // The versions and the manifest format are part of the hash, so upgrading rebuilds everything.
-  // Browsers keep these files for a year (vercel.json): a file that changes needs another name.
+  // Browsers and the CDN may keep these files: a file that changes needs another name.
   const hash = createHash('sha256').update(FORMAT).update(versions.join()).update(source).digest('hex').slice(0, 8)
   const file = `${model.id}.${hash}.frag`
   const elementsFile = `${model.id}.${hash}.json`
