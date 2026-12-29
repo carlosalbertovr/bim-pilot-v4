@@ -23,7 +23,7 @@ describe('chooseSnap', () => {
   const at = (x: number, y = 0) => new Vector3(x, y, 0)
   const context = {
     surface: at(0),
-    section: null,
+    sections: [],
     pixels: (point: Vector3) => Math.abs(point.x),
     isCovered: () => false,
     reach: 10,
@@ -40,7 +40,7 @@ describe('chooseSnap', () => {
   it('finds the corner a section makes and ignores what it removes', () => {
     const section = new Plane(new Vector3(0, -1, 0), 1.2)
     const wall = { point: at(2, 0), edge: [at(2, 0), at(2, 3)] as [Vector3, Vector3] }
-    const snap = chooseSnap([{ point: at(1, 3) }, wall], { ...context, section })
+    const snap = chooseSnap([{ point: at(1, 3) }, wall], { ...context, sections: [section] })
     expect(snap?.to).toBe('corner')
     expect(snap?.point[1]).toBeCloseTo(1.2)
   })

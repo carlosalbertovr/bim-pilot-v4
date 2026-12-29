@@ -3,8 +3,10 @@
 Static IFC viewer built with React, Vite, shadcn/ui and [That Open Engine](https://docs.thatopen.com/intro).
 There is no server and no upload: the models ship with the app.
 
-It shows the building in 3D, a drawn plan of each storey, the same storey cut open in 3D, and the IFC data of any selected element.
-It measures lengths, areas and angles, sticking to corners and edges, and cuts the building with a section you can move.
+The model fills the screen. A bar of icons at the left opens a floating panel with five views: levels (each one opens its 2D plan), IFC properties of the selected element, the element tree with search, the loaded models, and the visual style of the 3D model (shaded, with edges, with shadows, conceptual, hidden line, x-ray or wireframe).
+The bar at the bottom measures lengths, areas and angles, makes sections, changes between perspective and orthographic, fits the building and shows a grid.
+Elements can be hidden or isolated from the tree, or with a right click in the model (a long press on touch).
+A section starts with a double click on a face. It can then be dragged by its arrow, flipped, hidden or deleted.
 
 ## Structure
 

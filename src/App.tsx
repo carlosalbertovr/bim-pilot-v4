@@ -1,10 +1,13 @@
+import { IconContext } from '@phosphor-icons/react'
 import { useEffect } from 'react'
+import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { usePreferenceEffects } from '@/features/preferences/usePreferenceEffects'
-import { Panel } from '@/features/viewer/Panel'
 import { useViewer } from '@/features/viewer/store'
-import { StoreyNav } from '@/features/viewer/StoreyNav'
-import { ViewerCanvas } from '@/features/viewer/ViewerCanvas'
+import { ViewerScreen } from '@/features/viewer/ViewerScreen'
+
+const icons = { weight: 'bold' } as const
 
 export function App() {
   usePreferenceEffects()
@@ -19,14 +22,14 @@ export function App() {
   }, [])
 
   return (
-    <div className="flex h-svh flex-col text-[15px] font-medium">
-      <Header>
-        <StoreyNav />
-      </Header>
-      <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <ViewerCanvas />
-        <Panel />
-      </main>
-    </div>
+    <IconContext value={icons}>
+      <TooltipProvider delayDuration={400}>
+        <div className="flex h-svh flex-col text-sm">
+          <Header />
+          <ViewerScreen />
+          <Footer />
+        </div>
+      </TooltipProvider>
+    </IconContext>
   )
 }

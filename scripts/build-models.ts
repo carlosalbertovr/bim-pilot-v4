@@ -127,7 +127,8 @@ function describe(id: string, fragments: Uint8Array) {
     })
     return {
       info: {
-        elements: visible.size,
+        // The same ones the tree lists: flights belong to their stair.
+        elements: file.elements.filter(([, type]) => file.types[type][0] !== 'IFCSTAIRFLIGHT').length,
         storeys: storeys.map(({ name, elevation, counts }) => ({ name, elevation, counts })),
       },
       file,

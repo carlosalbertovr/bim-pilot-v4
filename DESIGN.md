@@ -1,274 +1,119 @@
 ---
 name: BIM Pilot
-description: An IFC building viewer that reads like a set of architect's drawings.
+description: A professional IFC viewer with a floating, neutral interface over the model.
 colors:
-  primary: "#046666"
-  primary-foreground: "#ffffff"
-  primary-dark: "#3fb3b0"
-  primary-foreground-dark: "#14181a"
-  background: "#ffffff"
-  background-dark: "#14181a"
-  foreground: "#14181a"
-  foreground-dark: "#f1f4f3"
-  muted: "#eef3f2"
-  muted-dark: "#1f2628"
-  accent-dark: "#2a3335"
-  muted-foreground: "#5c6664"
-  muted-foreground-dark: "#a3aeab"
-  border: "#d6dad9"
-  border-dark: "#343b3d"
-  input: "#7d8583"
-  input-dark: "#8a9492"
-  destructive: "#b3261e"
-  destructive-dark: "#f2867e"
-  plan-wood: "#b4bcba"
-  plan-wood-dark: "#4d5658"
-  model-surface: "#f4f3ef"
-  model-slab: "#dcdad3"
-  model-line: "#5b6462"
+  background: "oklch(1 0 0)"
+  background-dark: "oklch(0.145 0 0)"
+  foreground: "oklch(0.145 0 0)"
+  foreground-dark: "oklch(0.985 0 0)"
+  primary: "oklch(0.205 0 0)"
+  primary-dark: "oklch(0.922 0 0)"
+  muted: "oklch(0.97 0 0)"
+  muted-dark: "oklch(0.269 0 0)"
+  muted-foreground: "oklch(0.52 0 0)"
+  muted-foreground-dark: "oklch(0.708 0 0)"
+  border: "oklch(0.922 0 0)"
+  destructive: "oklch(0.577 0.245 27.325)"
+  destructive-dark: "oklch(0.704 0.191 22.216)"
+  brand: "#046666"
+  brand-dark: "#3fb3b0"
+  viewport: "#f1f1f1"
+  viewport-dark: "#101010"
 typography:
-  headline:
-    fontFamily: "'Archivo Variable', sans-serif"
-    fontSize: "24px"
-    fontWeight: 700
-    lineHeight: 1.25
   title:
-    fontFamily: "'Archivo Variable', sans-serif"
-    fontSize: "15px"
-    fontWeight: 700
-    lineHeight: 1.5
+    fontFamily: "'Geist Variable', sans-serif"
+    fontSize: "16px"
+    fontWeight: 600
   body:
-    fontFamily: "'Archivo Variable', sans-serif"
-    fontSize: "15px"
-    fontWeight: 500
-    lineHeight: 1.5
-    fontFeature: "tabular-nums"
-  label:
-    fontFamily: "'Archivo Variable', sans-serif"
+    fontFamily: "'Geist Variable', sans-serif"
     fontSize: "14px"
+    fontWeight: 400
+  row:
+    fontFamily: "'Geist Variable', sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: 1.54
+  button-small:
+    fontFamily: "'Geist Variable', sans-serif"
+    fontSize: "0.8rem"
     fontWeight: 500
-    lineHeight: 1.43
+  caption:
+    fontFamily: "'Geist Variable', sans-serif"
+    fontSize: "12px"
+    fontWeight: 400
 rounded:
-  none: "0px"
-  full: "9999px"
+  md: "8px"
+  lg: "10px"
+  xl: "14px"
 spacing:
-  row: "10px"
-  toolbar-gap: "12px"
-  edge: "16px"
-  edge-lg: "24px"
-  section: "28px"
-components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-foreground}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "0 16px"
-    height: "44px"
-  button-toolbar:
-    backgroundColor: "{colors.background}"
-    textColor: "{colors.foreground}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "0 14px"
-    height: "46px"
-  button-toolbar-hover:
-    backgroundColor: "{colors.muted}"
-  button-ghost:
-    textColor: "{colors.foreground}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    size: "36px"
-  button-ghost-hover:
-    backgroundColor: "{colors.muted}"
-  storey-tab:
-    textColor: "{colors.foreground}"
-    typography: "{typography.body}"
-    rounded: "{rounded.none}"
-    padding: "0 16px"
-    height: "64px"
-  storey-tab-hover:
-    textColor: "{colors.primary}"
-  storey-tab-current:
-    textColor: "{colors.primary}"
-    typography: "{typography.title}"
-  view-toggle:
-    backgroundColor: "{colors.background}"
-    textColor: "{colors.foreground}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "0 14px"
-    height: "44px"
-  view-toggle-on:
-    backgroundColor: "{colors.foreground}"
-    textColor: "{colors.background}"
-  switch-off:
-    backgroundColor: "{colors.input}"
-    rounded: "{rounded.full}"
-    width: "32px"
-    height: "18.4px"
-  switch-on:
-    backgroundColor: "{colors.primary}"
-  panel:
-    backgroundColor: "{colors.background}"
-    textColor: "{colors.foreground}"
-    padding: "28px 24px"
-    width: "320px"
+  bar: "4px"
+  panel: "6px"
+  edge: "8px"
+  edge-lg: "12px"
 ---
 
 # Design System: BIM Pilot
 
 ## Overview
 
-**Creative North Star: "The Architect's Drawing"**
-
-The interface is a drawing sheet: white paper, black ink and one teal. The building takes most of the screen. The interface sits at its edges, held by thin ink lines.
-
-The same ink draws the interface and the floor plan. Cut walls are solid ink, lighter parts are grey, and the selected part is teal. Dark theme swaps paper and ink.
-
-Text is plain and compact, in one typeface. Nothing decorates. Motion is short, and it confirms a change.
-
-**Key Characteristics:**
-- White paper, near-black ink, one teal.
-- One typeface: Archivo.
-- Square corners and 1px lines.
-- Flat surfaces; menus are the only layer that floats.
-- The plan and the interface share the same colours.
+The model fills the screen and the interface floats over it, as in the tools a BIM professional uses every day. The interface is neutral so that the only colours are those of the building and one teal, which marks what the visitor is working on.
 
 ## Colors
 
-Ink and paper with a slight green tint in the greys, and one teal. Tokens ending in `-dark` are the dark theme values of the same role.
+The tokens are the neutral theme of shadcn, in light and dark, without changes. Three are ours:
 
-### Primary
-- **Drawing Teal** (`primary`, `primary-dark`): the current storey, the selected part, switches that are on, loading progress, keyboard focus, text selection, link and tab hover, and the main action. The dark theme uses a lighter teal so it reads on ink.
+- **Brand teal** (`brand`): what is selected, measured or cut, in the model and in the panel. Never a button.
+- **Text on teal** (`brand-foreground`).
+- **Viewport** (`viewport`): the grey behind the model, so that white panels stand out.
 
-### Neutral
-- **Paper** (`background`): the page, panel and toolbar. In a plan, walls seen from above, slabs, stairs and glass also take this colour, so only the lines remain.
-- **Ink** (`foreground`): text, the lines between main areas, toolbar borders, the active view mode, and cut walls, columns, beams and slabs.
-- **Wash** (`muted`): hover fill for buttons, and the focused menu item in light. In dark it is also the menu surface; the focused item there uses `accent-dark`.
-- **Graphite** (`muted-foreground`): secondary text and row labels.
-- **Hairline** (`border`): lines between rows and the empty part of the progress bar.
-- **Pencil Grey** (`input`): switches that are off, scrollbars, and thin lines in the plan.
-- **Correction Red** (`destructive`): error text when a model fails to load.
-
-### Model
-- **Plaster, Concrete and Steel** (`model-surface`, `model-slab`, `model-line`): walls and roofs, slabs, then stairs and railings in 3D. They are the same in both themes. Doors, furniture and glass keep their IFC colour in 3D.
-- **Joinery Grey** (`plan-wood`): doors, furniture and fixtures in the plan.
-
-### Named Rules
-**The One Teal Rule.** Teal is the only accent. It marks the current storey, the selected part, focus, progress or the main action.
-
-**The Same Ink Rule.** The plan uses the interface's own paper, ink, grey and teal. When one of these tokens changes, `src/engine/appearance.ts` changes with it.
-
-**The Open Cut Rule.** In the open 3D view the cut is always dark ink with the light-theme teal, in both themes, because the 3D model stays light.
+A tool that is on uses `primary`. Deleting uses the `destructive` button.
+The colours of the model live in `src/engine/appearance.ts`; the teal there must match `brand`.
 
 ## Typography
 
-**Display Font:** Archivo Variable (with sans-serif)
-**Body Font:** Archivo Variable (with sans-serif)
-
-**Character:** One sturdy sans for everything. Weight and size make the hierarchy: medium for reading, bold for names and counts.
-
-### Hierarchy
-- **Headline** (700, 24px, 1.25): the panel title: building, storey or part. Lines are balanced.
-- **Title** (700, 15px, 1.5): section headings in the panel, the current storey tab and counts.
-- **Body** (500, 15px, 1.5): text, rows and storey tabs.
-- **Label** (500, 14px, 1.43): buttons, menus, the source credit and status messages.
-
-The product name in the header is bold at 18px. The load error heading is bold at 20px.
-
-### Named Rules
-**The Tabular Rule.** All figures use equal-width digits, so counts line up in columns.
-
-**The Steady Tab Rule.** Each storey tab reserves the width of its bold text, so tabs do not move when one is selected.
+Geist Sans for everything, with equal-width figures. 14px for controls, 13px for tree and property rows, 12px for captions and help. The kind of the selected element is the only 16px title.
 
 ## Layout
 
-The app fills the screen height and the page does not scroll. On desktop a 64px header holds the logo, the storey tabs, language and theme. The viewer takes the space below, with a 320px panel on the right that scrolls by itself.
+- **Top bar:** 44px. Logo, project, language and theme. Nothing else.
+- **Rail:** a 48px column of icons at the left edge: Navigation, Properties, Tree, Models and Display. Each one changes the panel; the icon of the open one closes it.
+- **Panel:** 320px, floating beside the rail, with its title and a close button. It is as tall as its content, up to the height of the screen, and scrolls inside. When it is closed, selecting in the model does not open it.
+- **Bar:** at the bottom centre, only icons. Measure opens a menu; the button then shows what is being measured. Only two notices appear above the bar: something is hidden or isolated, and there are sections. No instructions float over the model: they go in tooltips and menus.
+- **Footer:** one line of 12px text. Copyright at the left, source of the models at the right.
+- **Below 1024px:** the rail becomes a row at the bottom edge, with the panel above it at 42% of the height, and the bar above both. Below 1280px the bar is centred beside the open panel.
 
-There is one breakpoint, at 1024px (64rem). Below it, the storey tabs move to their own 48px row and scroll sideways. The panel moves under the viewer at 42% of the screen height. Toolbar labels shorten or leave only the icon.
+**Visual styles** (Display) only change the 3D model; a plan is always a drawing, so choosing a style there returns to 3D. Their colours are in `src/engine/appearance.ts`. Hidden line, x-ray and wireframe follow the theme; the others look the same in both. The selected element is always solid.
 
-Side padding is 16px on small screens and 24px on desktop. Panel sections start 28px below the previous one, and rows have 10px above and below. The toolbar sits bottom-left, 16px from the edges, or 24px on desktop.
+**Ghost:** choosing an element in the tree fades the rest of the 3D model, its cuts and edges, whatever the style, until the element is deselected or another one is picked in the model. Plans do not fade.
 
-Main controls are at least 44px high on small screens. On desktop, header buttons are 36px and the back button is 32px.
+**Hide and isolate:** the icons of a tree row, shown on hover, or the menu of a right click in the tree or the model. On touch, rows have a button that opens the menu, and the model a long press. Hidden rows are grey with a crossed eye. While something is hidden, the notice with “Show all” stays. It applies to the 3D model, plans, cuts and edges.
 
-### Named Rules
-**The Building First Rule.** Only the toolbar and the engine credit sit over the drawing. Everything else goes in the header or the panel.
+**Projection:** a button of the bar changes the 3D view between perspective and orthographic from the same place. Its icon and tooltip say what it changes to. It is not shown in plans, which are always orthographic.
 
-## Elevation & Depth
+The camera frames the building in the space the panel and the bar leave free.
 
-The system is flat. Areas share one background and are separated by lines. In dark, menus use a slightly lighter surface.
+## Elevation and shape
 
-### Shadow Vocabulary
-None. Menus are outlined with a 1px ink line, like the toolbar.
+Floating surfaces use `popover`, lighter than the canvas in dark, with a 1px border, a medium shadow and 14px corners. Controls keep the shadcn radius.
 
-### Named Rules
-**The Two Lines Rule.** Ink lines separate the main areas. Hairlines separate rows inside an area.
+## Icons
 
-## Shapes
-
-Corners are square: the base radius is 0. Two shapes are round: the switch, whose pill shape makes it recognisable, and the logo tile, which is a brand asset.
-
-Borders are 1px. The current storey has a 4px teal bar along the bottom of its tab. Icons are Lucide line icons at 16px.
-
-In 3D, the selected part is filled in teal and framed by a teal box with 2.5px lines. Parts as large as a whole floor or roof have no box.
+Phosphor, bold, 16px, or 20px in the rail. An icon without text always has a tooltip and an accessible name. The weight is set once in `App.tsx`. `components/icons/SectionIcon.tsx` is drawn on the same 256 grid because Phosphor has no section plane.
 
 ## Components
 
-Colour and shadow changes take 150ms. The viewer fades in over 300ms, accordions open in 200ms and menus in 100ms. With reduced motion, these are almost instant and the camera jumps to its new view.
+Components in `components/ui` are the shadcn originals. Adjust them where they are used, not there.
 
-### Buttons
-- **Shape:** square corners (0px), 14px medium text, 16px icon.
-- **Primary:** teal with white text, 44px high. Used for "Retry" when loading fails.
-- **Toolbar:** paper with a 1px ink border, 46px high to match the view toggle beside it.
-- **Ghost:** no border or fill; used in the header and for the back button.
-- **Hover / Focus:** toolbar and ghost buttons take the wash fill. Focus adds a teal border and a 3px solid teal ring. A pressed button moves down 1px, unless it opens a menu.
+- **Property row:** name, value and a reserved place for the copy button. The button shows when the row is hovered or focused, and always on touch screens. It turns into a check for 1.5 seconds.
+- **Tree row:** 28px, or 44px on touch. The selected element is solid teal.
+- **Section label:** a number beside the arrow, on the side the arrow leaves free. The active section also has Flip and Delete.
+- **Sections notice:** stays while there are sections, with the count, Hide or Show, and Delete.
+- **Measurement:** 2px teal line and a teal label with its delete button.
 
-### Cards / Containers
-- **Panel:** paper with one ink line on the side that meets the viewer. There are no cards.
-- **Rows:** label on the left in graphite, value on the right in ink, with a hairline below. In a storey's list the names are in ink and the counts are bold.
-- **Accordion:** IFC property sets open one by one or together. The first starts open. The rows inside are indented 16px.
+## Do and don't
 
-### Inputs / Fields
-- **Switch:** 32px by 18.4px; teal when on, pencil grey when off. The whole 44px row is clickable. While a model loads, the switch is disabled and the row shows a status text.
-- **Search:** 44px high, 1px ink border, a magnifier on the left and a clear button on the right when there is text.
-
-### Element Tree
-- **Rows:** a chevron, the name, and the count in bold on the right. First-level rows are 44px high with a hairline at the end of each section. Inner rows are 36px on desktop and 44px on small screens, indented 14px per level.
-- **States:** the name turns teal on hover. Focus is a 2px solid teal ring inside the row.
-- **Long groups:** they show 100 elements at a time, with an underlined row to show more.
-
-### Navigation
-- **Storey tabs:** the main navigation. Text is ink at rest and teal on hover. The current tab is bold teal with a 4px bar at the bottom.
-- **Focus:** a 2px solid teal ring inside the tab.
-- **Menus:** language and theme open small menus aligned to the right, with a check on the current choice.
-
-### View Toggle
-Switches a storey between its plan and the open 3D cut. The two options share one ink border, and the active one is solid ink with paper text. Teal shows where you are; ink shows how you are looking at it.
-
-### Tools
-Measure, Cut and Fit share one ink border at the bottom left, next to the view toggle, with hairlines between them. An open tool is solid ink and takes over the panel. On small screens only the icons remain, each with its name for screen readers.
-- **Choices in the panel:** the same ink frame, full width, 44px high.
-- **Measurements:** 2px teal lines over the canvas, dashed while unfinished, with short ticks at both ends of a length. The value sits in a teal box. The panel repeats every value as a row with its delete button.
-- **Cursor while measuring:** a square on a corner, a circle on an edge and a dot on a surface.
-- **Slider:** a 4px track with a 20px round handle and a 44px touch area. The value is always written above it.
-
-### Loading and Error
-Loading shows the building's name, a percentage and a 4px teal bar, 240px wide, in the centre of the viewer. An error shows a heading, one line of help and the primary button in the same place.
-
-## Do's and Don'ts
-
-### Do:
-- **Do** use teal for the current storey, the selected part, focus, progress and the main action.
-- **Do** separate main areas with a 1px ink line and rows with a hairline.
-- **Do** keep corners square. The switch and the logo tile are the exceptions.
-- **Do** keep the colours in `src/engine/appearance.ts` equal to the interface tokens.
-- **Do** put new information in the panel.
-- **Do** check new screens in light and dark, and below 1024px.
-
-### Don't:
-- **Don't** add a second accent colour. The colours in the 3D model belong to the building.
-- **Don't** add shadows, menus included.
-- **Don't** put panels or labels over the drawing. The toolbar and the engine credit are enough.
-- **Don't** add a second typeface.
-- **Don't** use the hairline as the only border of a control; it is too faint on paper.
+- Do leave the model as clear as possible; new information goes in the panel.
+- Do check light and dark, and below 1024px.
+- Do keep targets at 40px or more on touch screens.
+- Don't use teal for decoration or for buttons.
+- Don't show a control that does nothing.

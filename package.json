@@ -15,13 +15,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/geist": "^6.0.1",
+    "@phosphor-icons/react": "^2.1.10",
     "@thatopen/components": "3.6.1",
     "@thatopen/components-front": "3.6.2",
     "camera-controls": "3.1.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "lucide-react": "^1.96.0",
     "potree-core": "2.0.17",
     "radix-ui": "^1.10.1",
     "react": "^19.3.1",

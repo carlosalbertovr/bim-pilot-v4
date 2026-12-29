@@ -24,7 +24,7 @@ The building's own storeys are the navigation: the plans, tree and data all come
 
 - Opened from a portfolio link, usually on a desktop and sometimes on a phone.
 - The building loads as soon as the app opens. The catalogue is a selector inside the viewer.
-- Moving through storeys and their 2D floor plans is the lead capability.
+- It should read as a 3D viewer a BIM professional would use every day, and still be easy for anyone. Storeys and their 2D plans are the first view of the panel.
 
 ## Capabilities and Constraints
 
@@ -42,7 +42,7 @@ The building's own storeys are the navigation: the plans, tree and data all come
 
 ## Evidence on Hand
 
-- One project, a three-storey school: architecture (5,512 elements) and structure (1,526 elements), five storey entries each. See `models/catalog.ts` and `src/generated/models.json`.
+- One project, a three-storey school: architecture (5,466 elements) and structure, five storey entries each. See `models/catalog.ts` and `src/generated/models.json`.
 - Open: the original terms of the school models should be confirmed before publishing.
 - There are no testimonials, customers, usage figures or benchmarks. Do not invent any.
 

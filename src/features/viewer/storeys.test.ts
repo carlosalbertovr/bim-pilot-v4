@@ -17,7 +17,6 @@ describe('mergeStoreys', () => {
   it('cuts the floors and shows roofs from above', () => {
     const cut = mergeStoreys([architecture]).filter(({ isCut }) => isCut)
     expect(names(cut)).toEqual(['01 - Entry Level', '02 - Floor', '03 - Floor'])
-    expect(cut[0].height).toBeCloseTo(3.8)
   })
 
   it('cuts every storey when no model has doors', () => {

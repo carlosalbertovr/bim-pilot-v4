@@ -36,7 +36,8 @@ export interface SnapCandidate {
 interface SnapContext {
   /** Where the cursor touches the building, if it does. */
   surface: Vector3 | null
-  section: Plane | null
+  /** Planes that cut the building. */
+  sections: Plane[]
   /** Pixels between the cursor and the point. */
   pixels: (point: Vector3) => number
   /** Whether something in front covers the point. */
@@ -46,23 +47,25 @@ interface SnapContext {
 
 /** The nearest visible corner, else the nearest edge, else the surface itself. */
 export function chooseSnap(candidates: SnapCandidate[], context: SnapContext): Snap | null {
-  const { surface, section, pixels, isCovered, reach } = context
+  const { surface, sections, pixels, isCovered, reach } = context
   const corners: Vector3[] = []
   const edges: Vector3[] = []
   for (const { point, edge } of candidates) {
     if (!edge) corners.push(point)
     else {
       edges.push(point)
-      // The section makes new corners where it crosses an edge, which the model does not have.
-      const crossing = section?.intersectLine(new Line3(...edge), new Vector3())
-      if (crossing) corners.push(crossing)
+      // A section makes new corners where it crosses an edge, which the model does not have.
+      for (const section of sections) {
+        const crossing = section.intersectLine(new Line3(...edge), new Vector3())
+        if (crossing) corners.push(crossing)
+      }
     }
   }
   const nearest = (points: Vector3[], limit: number) => {
     let best: Vector3 | null = null
     let distance = limit
     for (const point of points) {
-      if (section && section.distanceToPoint(point) < -0.001) continue
+      if (sections.some((section) => section.distanceToPoint(point) < -0.001)) continue
       const away = pixels(point)
       if (away > distance || isCovered(point)) continue
       best = point
