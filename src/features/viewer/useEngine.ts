@@ -1,0 +1,139 @@
+import { useEffect, useRef, type RefObject } from 'react'
+import type { Viewer, ViewState } from '@/engine/Viewer'
+import { usePreferences, type Theme } from '@/features/preferences/store'
+import { toSection } from './cuts'
+import { parseProperties } from './properties'
+import { mainModel, project, storeysOf, useViewer } from './store'
+import { CUT_ABOVE_FLOOR } from './storeys'
+
+const systemDark = matchMedia('(prefers-color-scheme: dark)')
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+
+const resolveTheme = (theme: Theme) =>
+  theme === 'system' ? (systemDark.matches ? 'dark' : 'light') : theme
+
+function currentView(): ViewState {
+  const { models, storeyId, mode, cut, cutHeights, bounds } = useViewer.getState()
+  const storey = storeysOf(models).find(({ id }) => id === storeyId)
+  if (!storey) return { plan: false, section: cut && bounds ? toSection(cut, bounds) : null }
+  if (!storey.isCut) return { plan: true, section: null }
+  const at = storey.elevation + (cutHeights[storey.id] ?? CUT_ABOVE_FLOOR)
+  return { plan: mode === 'plan', section: { axis: 'y', at, keep: 'min' } }
+}
+
+/** Starts the 3D engine in `container` and keeps it in step with the stores. */
+export function useEngine(container: RefObject<HTMLDivElement | null>) {
+  const attempt = useViewer((state) => state.attempt)
+  const engine = useRef<Viewer | null>(null)
+
+  useEffect(() => {
+    const element = container.current
+    if (!element) return
+    let active = true
+    let viewer: Viewer | null = null
+    const cleanups: (() => void)[] = []
+
+    const fail = (error: unknown) => {
+      if (!active) return
+      console.error(error)
+      useViewer.setState({ status: 'error' })
+    }
+
+    async function start(host: HTMLDivElement) {
+      const { Viewer } = await import('@/engine/Viewer')
+      if (!active) return
+      const instance = new Viewer(host, resolveTheme(usePreferences.getState().theme))
+      viewer = instance
+      engine.current = instance
+
+      await instance.load(
+        mainModel.id,
+        mainModel.url,
+        (progress) => active && useViewer.setState({ progress }),
+        mainModel.bytes,
+      )
+      await instance.setVisible(mainModel.id, true)
+      await instance.fit(false)
+      if (!active) return
+
+      instance.onPick = (selection) => useViewer.getState().select(selection)
+      cleanups.push(connect(instance))
+      useViewer.setState({ status: 'ready', bounds: instance.bounds })
+    }
+
+    start(element).catch(fail)
+
+    return () => {
+      active = false
+      for (const cleanup of cleanups) cleanup()
+      viewer?.dispose()
+      engine.current = null
+    }
+  }, [attempt, container])
+
+  return engine
+}
+
+function connect(viewer: Viewer) {
+  let connected = true
+  const report = (error: unknown) => connected && console.error(error)
+
+  const applyTheme = () =>
+    viewer.setTheme(resolveTheme(usePreferences.getState().theme)).catch(report)
+
+  const readSelection = async () => {
+    const { selection, fromTree } = useViewer.getState()
+    void viewer.select(selection).catch(report)
+    if (!selection) return
+    if (fromTree) void viewer.reveal(selection, !reducedMotion.matches).catch(report)
+    const item = await viewer.getItem(selection)
+    if (item && connected && useViewer.getState().selection === selection) {
+      useViewer.setState({ properties: parseProperties(item) })
+    }
+  }
+
+  const loadModel = async (id: string) => {
+    const model = project.models.find((candidate) => candidate.id === id)!
+    try {
+      await viewer.load(id, model.url, () => {}, model.bytes)
+      if (!connected) return
+      // The visitor may have turned it off while it was downloading.
+      if (useViewer.getState().models[id] === 'loading') useViewer.getState().setModelStatus(id, 'on')
+    } catch (error) {
+      report(error)
+      if (connected) useViewer.getState().setModelStatus(id, 'error')
+    }
+  }
+
+  const unsubscribeViewer = useViewer.subscribe((state, previous) => {
+    if (state.models !== previous.models) {
+      for (const [id, status] of Object.entries(state.models)) {
+        if (status === previous.models[id]) continue
+        if (status === 'loading') void loadModel(id)
+        else viewer.setVisible(id, status === 'on').catch(report)
+      }
+    }
+    if (
+      state.storeyId !== previous.storeyId ||
+      state.mode !== previous.mode ||
+      state.cut !== previous.cut ||
+      state.cutHeights !== previous.cutHeights ||
+      state.models !== previous.models
+    ) {
+      viewer.setView(currentView(), !reducedMotion.matches).catch(report)
+    }
+    if (state.selection !== previous.selection) readSelection().catch(report)
+  })
+  const unsubscribePreferences = usePreferences.subscribe((state, previous) => {
+    if (state.theme !== previous.theme) void applyTheme()
+  })
+  systemDark.addEventListener('change', applyTheme)
+  void applyTheme()
+
+  return () => {
+    connected = false
+    unsubscribeViewer()
+    unsubscribePreferences()
+    systemDark.removeEventListener('change', applyTheme)
+  }
+}

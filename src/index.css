@@ -1,0 +1,132 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/archivo";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Archivo Variable', sans-serif;
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Architect's drawing: black ink on white, teal only for what is active or selected. */
+:root {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #14181a;
+    --card: #ffffff;
+    --card-foreground: #14181a;
+    --popover: #ffffff;
+    --popover-foreground: #14181a;
+    --primary: #046666;
+    --primary-foreground: #ffffff;
+    --secondary: #eef3f2;
+    --secondary-foreground: #14181a;
+    --muted: #eef3f2;
+    --muted-foreground: #5c6664;
+    --accent: #eef3f2;
+    --accent-foreground: #14181a;
+    --destructive: #b3261e;
+    --border: #d6dad9;
+    --input: #7d8583;
+    --ring: #046666;
+    --radius: 0rem;
+}
+
+.dark {
+    color-scheme: dark;
+    --background: #14181a;
+    --foreground: #f1f4f3;
+    --card: #14181a;
+    --card-foreground: #f1f4f3;
+    --popover: #1f2628;
+    --popover-foreground: #f1f4f3;
+    --primary: #3fb3b0;
+    --primary-foreground: #14181a;
+    --secondary: #1f2628;
+    --secondary-foreground: #f1f4f3;
+    --muted: #1f2628;
+    --muted-foreground: #a3aeab;
+    --accent: #2a3335;
+    --accent-foreground: #f1f4f3;
+    --destructive: #f2867e;
+    --border: #343b3d;
+    --input: #8a9492;
+    --ring: #3fb3b0;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground tabular-nums;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+@layer base {
+  * {
+    scrollbar-color: var(--input) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Credit to the engine's authors: kept, in ink, away from the toolbar. */
+[data-thatopen-logo] {
+  inset: 0.75rem 0.75rem auto auto !important;
+  opacity: 0.55 !important;
+  filter: brightness(0);
+}
+
+.dark [data-thatopen-logo] {
+  filter: brightness(0) invert(1);
+}
+
+@media (width >= 64rem) {
+  [data-thatopen-logo] {
+    inset: auto 1.5rem 1.5rem auto !important;
+  }
+}
