@@ -5,13 +5,14 @@ import type { ElementRef } from '@/engine/Viewer'
 import { ALL_VISIBLE, hide, isEverythingVisible, isolate, isVisible, show, type Visibility } from '@/engine/visibility'
 import { projects } from '@/features/catalog/projects'
 import type { ColorProperty } from './coloring'
+import type { Grouping } from './quantities'
 import { PAGE } from './treeRows'
 import type { ElementProperties } from './properties'
 import { mergeStoreys } from './storeys'
 
 export type ModelStatus = 'off' | 'loading' | 'on' | 'error'
 export type Tool = 'measure' | 'section'
-export type Tab = 'navigation' | 'properties' | 'tree' | 'models' | 'display'
+export type Tab = 'navigation' | 'properties' | 'tree' | 'quantities' | 'models' | 'display'
 
 export interface Measurement {
   id: string
@@ -25,6 +26,8 @@ export interface Measurement {
 export const project = projects[0]
 /** Loaded on arrival. The others wait until the visitor turns them on. */
 export const mainModel = project.models[0]
+/** Of every model, by id, from the lowest up. */
+export const storeyNames = new Map(mergeStoreys(project.models).map(({ id, name }) => [id, name]))
 
 interface ViewerStore {
   status: 'loading' | 'ready' | 'error'
@@ -48,6 +51,8 @@ interface ViewerStore {
     /** Elements shown in long groups. */
     limits: Record<string, number>
   }
+  /** What the table of quantities is grouped by. */
+  grouping: Grouping
   /** What the visitor hid or isolated, in 3D and in plans. */
   visibility: Visibility
   /** Menu over some elements. When it closes it keeps its content, because it fades out. */
@@ -127,6 +132,7 @@ const initial = {
   properties: null,
   fromTree: false,
   tree: { query: '', open: {}, limits: {} },
+  grouping: 'kind' as const,
   visibility: ALL_VISIBLE,
   menu: { isOpen: false, x: 0, y: 0, refs: [], row: null },
   tool: null,

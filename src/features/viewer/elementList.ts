@@ -15,6 +15,10 @@ export interface ListedElement {
   /** As authored. Several are joined with " + ". */
   material: string | null
   isExternal: boolean | null
+  /** m². Only of what is flat, like walls and floors. */
+  area: number | null
+  /** m³. null in what is made of other listed elements. */
+  volume: number | null
 }
 
 type ListState = ListedElement[] | 'loading' | 'error'
@@ -63,13 +67,15 @@ export function readElements(
   const named = types.map(([category, name]) => ({ category, kind: kindOf(category), type: typeName(name) }))
   const storeyIds = model.storeys.map(storeyKey)
   return elements
-    .map(([localId, type, storey, tag, material, external, parts]) => ({
+    .map(([localId, type, storey, tag, material, external, area, volume, parts]) => ({
       ...named[type],
       ref: { modelId: model.id, localId, parts },
       tag,
       storeyId: storeyIds[storey],
       material: materials[material] ?? null,
       isExternal: external < 0 ? null : external === 1,
+      area: area || null,
+      volume: volume || null,
     }))
     // Flights are parts of a stair that is already in the list.
     .filter(({ category }) => category !== 'IFCSTAIRFLIGHT')

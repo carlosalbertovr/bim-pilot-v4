@@ -9,6 +9,7 @@ export interface ElementFile {
   /**
    * `type` and `storey` are positions in `types` and in the storeys of the model.
    * `material` is a position in `materials`, or -1. `external` is 1, 0, or -1 when the IFC does not say.
+   * `area`, in m², and `volume`, in m³, are 0 when they have no meaning or belong to other elements.
    * `parts` appears only in elements without geometry of their own, like a stair made of flights.
    */
   elements: [
@@ -18,6 +19,8 @@ export interface ElementFile {
     tag: string,
     material: number,
     external: number,
+    area: number,
+    volume: number,
     parts?: number[],
   ][]
 }

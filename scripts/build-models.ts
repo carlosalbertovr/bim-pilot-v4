@@ -39,7 +39,7 @@ const outputDir = path.join(root, 'public/models')
 const manifestPath = path.join(root, 'src/generated/models.json')
 const require = createRequire(import.meta.url)
 /** Bump it when the shape of the manifest changes, so every model is rebuilt. */
-const FORMAT = `6 ${HIDDEN.source}`
+const FORMAT = `7 ${HIDDEN.source}`
 const force = process.argv.includes('--force')
 
 async function toFragments(model: CatalogModel, source: Uint8Array) {
@@ -84,20 +84,50 @@ function readElements(tree: SpatialNode) {
   return elements
 }
 
-/** Surface of an element, to know which materials are seen the most. */
-function areaOf(meshes: MeshData[]) {
+/** Calls back with the normal of every triangle, as long as its area. */
+function eachFace(meshes: MeshData[], visit: (normal: Vector3) => void) {
   const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()]
-  let area = 0
   for (const { positions, indices, transform } of meshes) {
     if (!positions || !indices) continue
     const read = (corner: Vector3, i: number) => corner.fromArray(positions, indices[i] * 3).applyMatrix4(transform)
     for (let i = 0; i < indices.length; i += 3) {
       read(a, i)
-      area += read(b, i + 1).sub(a).cross(read(c, i + 2).sub(a)).length() / 2
+      visit(read(b, i + 1).sub(a).cross(read(c, i + 2).sub(a)).divideScalar(2))
     }
   }
+}
+
+/** Surface of an element, to know which materials are seen the most. */
+function areaOf(meshes: MeshData[]) {
+  let area = 0
+  eachFace(meshes, (normal) => (area += normal.length()))
   return area
 }
+
+/** Seen from above. */
+const FLAT = /^IFC(SLAB|ROOF|COVERING)$/
+/** Seen from the side. */
+const UPRIGHT = /^IFC(WALL|WALLSTANDARDCASE|PLATE)$/
+
+/** The one that is measured on site: a floor from above, and one side of a wall. */
+function usefulArea(category: string, meshes: MeshData[]) {
+  if (FLAT.test(category)) {
+    let area = 0
+    eachFace(meshes, (normal) => (area += Math.max(0, normal.y)))
+    return area
+  }
+  if (!UPRIGHT.test(category)) return 0
+  const sides = new Map<string, number>()
+  eachFace(meshes, (normal) => {
+    const area = normal.length()
+    if (area === 0) return
+    const side = normal.divideScalar(area).toArray().map((value) => Math.round(value * 50)).join()
+    sides.set(side, (sides.get(side) ?? 0) + area)
+  })
+  return Math.max(0, ...sides.values())
+}
+
+const round = (value: number) => Number(value.toFixed(5))
 
 /** Layers in another order are the same materials. */
 const materialName = (materials: string[]) => [...materials].sort().join(' + ')
@@ -159,13 +189,26 @@ function describe(id: string, fragments: Uint8Array) {
       // A stair has no material, but its flights do.
       const own = materials.length ? materials : parts.flatMap((part) => properties.get(part)?.materials ?? [])
       const material = indexOf(materialName([...new Set(own)]))
-      if (visible.has(localId)) file.elements.push([localId, type, storey, tag, material, external])
+      if (visible.has(localId)) file.elements.push([localId, type, storey, tag, material, external, 0, 0])
       else {
         const drawn = parts.filter((part) => visible.has(part))
         // Without geometry of its own or in its parts there is nothing to show.
-        if (drawn.length) file.elements.push([localId, type, storey, tag, material, external, drawn])
+        if (drawn.length) file.elements.push([localId, type, storey, tag, material, external, 0, 0, drawn])
       }
     })
+    const measure = (category: string, ids: number[]) => ({
+      area: model.getItemsGeometry(ids).reduce((sum, meshes) => sum + usefulArea(category, meshes), 0),
+      volume: ids.reduce((sum, id) => sum + model.getItemsVolume([id]), 0),
+    })
+    const categories = new Map(found.map(({ localId, category }) => [localId, category]))
+    for (const element of file.elements) {
+      const [localId, type, , , , , , , parts] = element
+      // What is made of listed elements, like a curtain wall, does not repeat their quantities.
+      const own = parts?.filter((part) => categories.get(part) === 'IFCSTAIRFLIGHT') ?? [localId]
+      const { area, volume } = measure(file.types[type][0], own)
+      element[6] = round(area)
+      element[7] = round(volume)
+    }
     // The same ones the tree lists: flights belong to their stair.
     const listed = file.elements.filter(([, type]) => file.types[type][0] !== 'IFCSTAIRFLIGHT')
     const materials: ModelAsset['materials'] = {}

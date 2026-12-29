@@ -1,13 +1,5 @@
-import { CaretDownIcon, EyeSlashIcon, PaletteIcon } from '@phosphor-icons/react'
+import { EyeSlashIcon, PaletteIcon } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef } from 'react'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { isVisible } from '@/engine/visibility'
 import { useMessages } from '@/features/preferences/messages'
 import { usePreferences } from '@/features/preferences/store'
@@ -22,9 +14,9 @@ import {
   type KindGroup,
 } from './coloring'
 import { ListError } from './ListError'
+import { OptionMenu } from './OptionMenu'
 import { RowActions } from './RowActions'
-import { project, useViewer } from './store'
-import { mergeStoreys } from './storeys'
+import { project, storeyNames, useViewer } from './store'
 import { useActiveElements } from './useActiveElements'
 
 const MODEL_COLORS = 'model'
@@ -32,7 +24,6 @@ const MODEL_COLORS = 'model'
 /** Colours the 3D model by a property. Like the styles, choosing one returns to 3D. */
 export function ColorBy() {
   const t = useMessages()
-  const ready = useViewer((state) => state.status === 'ready')
   const isPlan = useViewer((state) => state.storeyId !== null)
   const colorBy = useViewer((state) => state.colorBy)
   const setColorBy = useViewer((state) => state.setColorBy)
@@ -40,37 +31,20 @@ export function ColorBy() {
 
   return (
     <section aria-label={t.colorBy} className="mt-1.5 border-t pt-1.5">
-      <h3 className="px-2.5 pt-1.5 pb-1.5 text-xs font-medium text-muted-foreground">{t.colorBy}</h3>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" disabled={!ready} className="w-full justify-start gap-2 px-2.5 pointer-coarse:h-11">
-            <PaletteIcon className={current ? 'text-brand' : 'text-muted-foreground'} />
-            {current ? t.colorProperties[current] : t.modelColors}
-            <CaretDownIcon className="ml-auto text-muted-foreground" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-(--radix-dropdown-menu-trigger-width)">
-          <DropdownMenuRadioGroup
-            value={current ?? MODEL_COLORS}
-            onValueChange={(value) => setColorBy(value === MODEL_COLORS ? null : (value as ColorProperty))}
-          >
-            <DropdownMenuRadioItem value={MODEL_COLORS} className="pointer-coarse:min-h-11">
-              {t.modelColors}
-            </DropdownMenuRadioItem>
-            {COLOR_PROPERTIES.map((property) => (
-              <DropdownMenuRadioItem key={property} value={property} className="pointer-coarse:min-h-11">
-                {t.colorProperties[property]}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <OptionMenu
+        label={t.colorBy}
+        icon={<PaletteIcon className={current ? 'text-brand' : 'text-muted-foreground'} />}
+        value={current ?? MODEL_COLORS}
+        options={[
+          { value: MODEL_COLORS, name: t.modelColors },
+          ...COLOR_PROPERTIES.map((value) => ({ value, name: t.propertyNames[value] })),
+        ]}
+        onChange={(value) => setColorBy(value === MODEL_COLORS ? null : value)}
+      />
       {current && <Legend property={current} />}
     </section>
   )
 }
-
-const storeyNames = new Map(mergeStoreys(project.models).map(({ id, name }) => [id, name]))
 
 function Legend({ property }: { property: ColorProperty }) {
   const t = useMessages()

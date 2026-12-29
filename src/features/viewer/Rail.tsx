@@ -25,7 +25,7 @@ export function Rail() {
             aria-label={t.tabs[tab]}
             aria-expanded={current === tab}
             aria-controls={current === tab ? PANEL_ID : undefined}
-            className="text-muted-foreground pointer-coarse:h-11 pointer-coarse:w-14 [&_svg:not([class*='size-'])]:size-5"
+            className="text-muted-foreground pointer-coarse:h-11 pointer-coarse:w-12 [&_svg:not([class*='size-'])]:size-5"
           >
             <Icon />
           </Button>

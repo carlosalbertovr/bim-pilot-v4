@@ -76,7 +76,7 @@ Geist Sans for everything, with equal-width figures. 14px for controls, 13px for
 ## Layout
 
 - **Top bar:** 44px. Logo, project, language and theme. Nothing else.
-- **Rail:** a 48px column of icons at the left edge: Navigation, Properties, Tree, Models and Display. Each one changes the panel; the icon of the open one closes it.
+- **Rail:** a 48px column of icons at the left edge: Navigation, Properties, Tree, Quantities, Models and Display. Each one changes the panel; the icon of the open one closes it.
 - **Panel:** 320px, floating beside the rail, with its title and a close button. It is as tall as its content, up to the height of the screen, and scrolls inside. When it is closed, selecting in the model does not open it.
 - **Bar:** at the bottom centre, only icons. Measure opens a menu; the button then shows what is being measured. Only two notices appear above the bar: something is hidden or isolated, and there are sections. No instructions float over the model: they go in tooltips and menus.
 - **Footer:** one line of 12px text. Copyright at the left, source of the models at the right.
@@ -85,6 +85,8 @@ Geist Sans for everything, with equal-width figures. 14px for controls, 13px for
 **Visual styles** (Display) only change the 3D model; a plan is always a drawing, so choosing a style there returns to 3D. Their colours are in `src/engine/appearance.ts`. Hidden line, x-ray and wireframe follow the theme; the others look the same in both. The selected element is always solid.
 
 **Colour by property** (Display, below the styles) replaces the colours of the style in 3D. There are seven, in a fixed order that neighbours can be told apart in with any colour vision; none is blue-green, the colour of the selection. What does not fit is mid grey (“Other”), and what the IFC does not say is light grey (“No data”). A value keeps its colour when models are turned on or off. Each row of the legend can be hidden or isolated, like a tree row. A wireframe has no surfaces, so it excludes colours. Only offer properties that are filled in for most elements.
+
+**Quantities:** a table of what is visible, grouped by category, type, level, material, or exterior and interior. Area and volume come from the geometry when the models are built, and a test compares them with those in the IFC. Area is what is measured on site (a floor from above, one side of a wall), and is only shown by category and type, because adding walls to floors means nothing. A dash means it has no meaning or is counted in another row. The CSV has the rows on screen.
 
 **Ghost:** choosing an element in the tree fades the rest of the 3D model, its cuts and edges, whatever the style, until the element is deselected or another one is picked in the model. Plans do not fade.
 

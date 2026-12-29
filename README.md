@@ -7,6 +7,7 @@ The model fills the screen. A bar of icons at the left opens a floating panel wi
 The bar at the bottom measures lengths, areas and angles, makes sections, changes between perspective and orthographic, fits the building and shows a grid.
 Elements can be hidden or isolated from the tree, or with a right click in the model (a long press on touch).
 The 3D model can be coloured by category, level, material, or exterior and interior, with a legend.
+A table adds up the number, area and volume of what is visible, and can be downloaded as CSV.
 A section starts with a double click on a face. It can then be dragged by its arrow, flipped, hidden or deleted.
 
 ## Structure

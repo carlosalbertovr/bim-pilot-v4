@@ -14,7 +14,7 @@ const en = {
 
   closePanel: 'Close panel',
   panel: 'Panel',
-  tabs: { navigation: 'Navigation', properties: 'Properties', tree: 'Tree', models: 'Models', display: 'Display' } as Record<Tab, string>,
+  tabs: { navigation: 'Navigation', properties: 'Properties', tree: 'Tree', quantities: 'Quantities', models: 'Models', display: 'Display' } as Record<Tab, string>,
   styles: {
     shaded: { name: 'Shaded', help: 'Model colours with light' },
     edges: { name: 'Shaded with edges', help: 'Colours, with every edge drawn' },
@@ -27,7 +27,7 @@ const en = {
 
   colorBy: 'Colour by',
   modelColors: 'Model colours',
-  colorProperties: { kind: 'Category', storey: 'Level', material: 'Material', exterior: 'Exterior or interior' },
+  propertyNames: { kind: 'Category', type: 'Type', storey: 'Level', material: 'Material', exterior: 'Exterior or interior' },
   kindGroups: {
     walls: 'Walls',
     columns: 'Columns',
@@ -41,6 +41,17 @@ const en = {
   otherValues: { kind: 'Other categories', storey: 'Other levels', material: 'Other materials', exterior: 'Other' },
   noData: 'No data',
   legend: 'Legend',
+
+  groupBy: 'Group by',
+  elements: 'Elements',
+  numberColumn: 'No.',
+  areaColumn: 'Area (m²)',
+  volumeColumn: 'Volume (m³)',
+  total: 'Total',
+  visibleTotal: 'Total visible',
+  quantitiesSource: 'Area (m²) and volume (m³), calculated from the geometry of the model.',
+  downloadCsv: 'Download CSV',
+  nothingVisible: 'Nothing is visible in the model.',
 
   levels: 'Levels',
   model3d: '3D model',
@@ -169,7 +180,7 @@ const es: Messages = {
 
   closePanel: 'Cerrar panel',
   panel: 'Panel',
-  tabs: { navigation: 'Navegación', properties: 'Propiedades', tree: 'Árbol', models: 'Modelos', display: 'Visualización' },
+  tabs: { navigation: 'Navegación', properties: 'Propiedades', tree: 'Árbol', quantities: 'Cantidades', models: 'Modelos', display: 'Visualización' },
   styles: {
     shaded: { name: 'Sombreado', help: 'Colores del modelo con luz' },
     edges: { name: 'Sombreado con bordes', help: 'Colores, con todas las aristas' },
@@ -182,7 +193,7 @@ const es: Messages = {
 
   colorBy: 'Colorear por',
   modelColors: 'Colores del modelo',
-  colorProperties: { kind: 'Categoría', storey: 'Nivel', material: 'Material', exterior: 'Exterior o interior' },
+  propertyNames: { kind: 'Categoría', type: 'Tipo', storey: 'Nivel', material: 'Material', exterior: 'Exterior o interior' },
   kindGroups: {
     walls: 'Muros',
     columns: 'Pilares',
@@ -196,6 +207,17 @@ const es: Messages = {
   otherValues: { kind: 'Otras categorías', storey: 'Otros niveles', material: 'Otros materiales', exterior: 'Otros' },
   noData: 'Sin dato',
   legend: 'Leyenda',
+
+  groupBy: 'Agrupar por',
+  elements: 'Elementos',
+  numberColumn: 'N.º',
+  areaColumn: 'Área (m²)',
+  volumeColumn: 'Volumen (m³)',
+  total: 'Total',
+  visibleTotal: 'Total visible',
+  quantitiesSource: 'Área (m²) y volumen (m³), calculados a partir de la geometría del modelo.',
+  downloadCsv: 'Descargar CSV',
+  nothingVisible: 'No hay nada visible en el modelo.',
 
   levels: 'Niveles',
   model3d: 'Modelo 3D',
