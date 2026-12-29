@@ -14,13 +14,20 @@ import { Button } from '@/components/ui/button'
 import { Hint } from '@/components/Hint'
 import { Separator } from '@/components/ui/separator'
 import { Toggle } from '@/components/ui/toggle'
+import type { StandardView } from '@/engine/framing'
 import { isEverythingVisible } from '@/engine/visibility'
 import { useMessages } from '@/features/preferences/messages'
 import { MeasureMenu } from './MeasureMenu'
 import { useViewer } from './store'
+import { ViewsMenu } from './ViewsMenu'
+
+interface Camera {
+  onFit: () => void
+  onLook: (view: StandardView) => void
+}
 
 /** Toolbar at the bottom centre. The sections notice appears just above it. */
-export function Dock({ onFit }: { onFit: () => void }) {
+export function Dock(camera: Camera) {
   const isPanelOpen = useViewer((state) => state.isPanelOpen)
 
   return (
@@ -34,7 +41,7 @@ export function Dock({ onFit }: { onFit: () => void }) {
     >
       <HiddenNotice />
       <SectionsNotice />
-      <Toolbar onFit={onFit} />
+      <Toolbar {...camera} />
     </div>
   )
 }
@@ -54,7 +61,7 @@ function Bar({ className, ...props }: ComponentProps<'div'>) {
 const active =
   'data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary/90 data-[active=true]:aria-expanded:bg-primary data-[active=true]:aria-expanded:text-primary-foreground size-9 px-0 pointer-coarse:h-10 pointer-coarse:w-11'
 
-function Toolbar({ onFit }: { onFit: () => void }) {
+function Toolbar({ onFit, onLook }: Camera) {
   const t = useMessages()
   const ready = useViewer((state) => state.status === 'ready')
   const isPlan = useViewer((state) => state.storeyId !== null)
@@ -98,6 +105,7 @@ function Toolbar({ onFit }: { onFit: () => void }) {
           </Button>
         </Hint>
       )}
+      {!isPlan && <ViewsMenu className={active} onLook={onLook} />}
       <Hint label={t.fit}>
         <Button variant="ghost" disabled={!ready} onClick={onFit} aria-label={t.fit} className={active}>
           <CornersOutIcon />

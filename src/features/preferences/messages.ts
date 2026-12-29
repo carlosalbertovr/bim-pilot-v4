@@ -1,3 +1,4 @@
+import type { StandardView } from '@/engine/framing'
 import type { Style } from '@/engine/appearance'
 import type { MeasureKind } from '@/engine/measure'
 import type { Tab } from '@/features/viewer/store'
@@ -57,6 +58,15 @@ const en = {
   model3d: '3D model',
   levelsHelp: 'Click a level to see its plan in 2D.',
   backTo3d: '3D view',
+  views: 'Standard views',
+  viewNames: {
+    isometric: 'Isometric',
+    top: 'Top',
+    front: 'Front',
+    back: 'Back',
+    left: 'Left side',
+    right: 'Right side',
+  } as Record<StandardView, string>,
   toOrthographic: 'Switch to orthographic view',
   toPerspective: 'Switch to perspective view',
   tools: 'Tools',
@@ -223,6 +233,15 @@ const es: Messages = {
   model3d: 'Modelo 3D',
   levelsHelp: 'Haz clic en un nivel para ver su planta en 2D.',
   backTo3d: 'Vista 3D',
+  views: 'Vistas estándar',
+  viewNames: {
+    isometric: 'Isométrica',
+    top: 'Superior',
+    front: 'Frontal',
+    back: 'Posterior',
+    left: 'Lateral izquierda',
+    right: 'Lateral derecha',
+  },
   toOrthographic: 'Cambiar a vista ortogonal',
   toPerspective: 'Cambiar a vista en perspectiva',
   tools: 'Herramientas',

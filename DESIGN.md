@@ -94,6 +94,8 @@ Geist Sans for everything, with equal-width figures. 14px for controls, 13px for
 
 **Projection:** a button of the bar changes the 3D view between perspective and orthographic from the same place. Its icon and tooltip say what it changes to. It is not shown in plans, which are always orthographic.
 
+**Standard views:** a menu of the bar, only in 3D: isometric, top, front, back and both sides. They turn the perspective off, because they are read as drawings; the projection button turns it on again. The front is the side where the courtyard opens. Their directions are in `src/engine/framing.ts`.
+
 The camera frames the building in the space the panel and the bar leave free.
 
 ## Elevation and shape

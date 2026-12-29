@@ -21,7 +21,7 @@ import {
   type Look,
   type Style,
 } from './appearance'
-import { frame, frameParallel, VIEW_DIRECTION, type Insets } from './framing'
+import { frame, frameParallel, STANDARD_VIEWS, VIEW_DIRECTION, type Insets, type StandardView } from './framing'
 import { ALL_VISIBLE, drawnIds, isDrawnVisible, type Visibility } from './visibility'
 import { enterCut } from './cuts'
 import { chooseSnap, type Point, type Snap, type SnapCandidate } from './measure'
@@ -472,6 +472,13 @@ export class Viewer {
     return this.enqueue(async () => {
       if (this.view.plan) await this.framePlan(animate)
       else await this.frameModel(animate)
+    })
+  }
+
+  /** Shows the building, or what is isolated, from a known side of the 3D view. */
+  lookFrom(view: StandardView, animate = true) {
+    return this.enqueue(async () => {
+      if (!this.view.plan) await this.frameModel(animate, STANDARD_VIEWS[view])
     })
   }
 
@@ -1229,9 +1236,9 @@ export class Viewer {
     }
   }
 
-  private async frameModel(animate: boolean) {
+  private async frameModel(animate: boolean, direction = VIEW_DIRECTION) {
     const box = await this.isolatedBox()
-    await this.lookAt(box ? boxCorners(box) : this.corners, VIEW_DIRECTION, animate)
+    await this.lookAt(box ? boxCorners(box) : this.corners, direction, animate)
   }
 
   /** Around what is isolated, so that framing goes to it and not to the whole building. */

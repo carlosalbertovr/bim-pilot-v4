@@ -3,6 +3,22 @@ import { MathUtils, Vector3 } from 'three'
 /** Where the visitor stands: above the open side of the courtyard. */
 export const VIEW_DIRECTION = new Vector3(0.62, 0.55, -0.62).normalize()
 
+/**
+ * Where the camera stands in each view. The front is the side where the courtyard opens, and left
+ * and right are those of someone looking at it. From above, the building is turned as in plans.
+ */
+export const STANDARD_VIEWS = {
+  // The three axes look equally long only from this direction.
+  isometric: new Vector3(1, 1, -1).normalize(),
+  // Not exactly vertical, because then there would be no up on the screen.
+  top: new Vector3(0, 1, 0.001).normalize(),
+  front: new Vector3(1, 0, 0),
+  back: new Vector3(-1, 0, 0),
+  left: new Vector3(0, 0, 1),
+  right: new Vector3(0, 0, -1),
+}
+export type StandardView = keyof typeof STANDARD_VIEWS
+
 /** Pixels covered by the interface on each side. */
 export interface Insets {
   top: number

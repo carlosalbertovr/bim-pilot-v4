@@ -42,7 +42,12 @@ export function ViewerScreen() {
         {status === 'error' && <LoadError />}
         {/* On small screens the panel sits under the tools; on large ones, at the left. */}
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-2 p-2 lg:p-3">
-          {status !== 'error' && <Dock onFit={() => void engine.current?.fit()} />}
+          {status !== 'error' && (
+            <Dock
+              onFit={() => void engine.current?.fit()}
+              onLook={(view) => void engine.current?.lookFrom(view)}
+            />
+          )}
           {status !== 'error' && isPanelOpen && <Sidebar />}
         </div>
       </main>

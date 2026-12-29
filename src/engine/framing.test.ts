@@ -1,6 +1,6 @@
 import { OrthographicCamera, PerspectiveCamera, Vector3, type Camera } from 'three'
 import { expect, it } from 'vitest'
-import { frame, frameParallel, VIEW_DIRECTION } from './framing'
+import { frame, frameParallel, STANDARD_VIEWS, VIEW_DIRECTION, type StandardView } from './framing'
 
 // Corners of the school's U shape: the open courtyard corner is missing on purpose.
 const school = [
@@ -26,6 +26,18 @@ it.each(screens)('fills the free part without cropping: %s', (_name, width, heig
   camera.lookAt(target)
   camera.updateMatrixWorld()
   expectToFill(camera, width, height, insets)
+})
+
+it.each(Object.keys(STANDARD_VIEWS) as StandardView[])('fits the whole building from the %s', (view) => {
+  const [width, height] = [1280, 750]
+  const direction = STANDARD_VIEWS[view]
+  const { target, height: metres } = frameParallel(school, direction, { width, height, insets: panel })
+  const [y, x] = [metres / 2, (metres * width) / height / 2]
+  const camera = new OrthographicCamera(-x, x, y, -y, 0.1, 1000)
+  camera.position.copy(target).addScaledVector(direction, 200)
+  camera.lookAt(target)
+  camera.updateMatrixWorld()
+  expectToFill(camera, width, height, panel)
 })
 
 it.each(screens)('fills it without perspective too: %s', (_name, width, height, insets, direction) => {
